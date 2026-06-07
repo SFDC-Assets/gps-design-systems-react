@@ -1,0 +1,18 @@
+<template>
+    <!--
+        This is the entire HTML for this component. There is only one element:
+        the React bridge LWC. All visible UI is rendered by React inside it.
+
+        The bridge (c-sf-gps-ds-react-mount) creates an unmanaged DOM
+        node that React owns exclusively. You set three JavaScript properties
+        on it from the JS file:
+          - reactComponent: the fixture function that returns the React tree
+          - reactProps:     a plain object passed as props to that function
+          - reactRuntime:   { React, ReactDOM, usGovReact } from the bundle
+
+        You never add child elements here or style this template directly.
+        All layout and styling comes from USWDS classes applied by the React
+        components inside the bridge.
+    -->
+    <c-sf-gps-ds-react-mount></c-sf-gps-ds-react-mount>
+</template>

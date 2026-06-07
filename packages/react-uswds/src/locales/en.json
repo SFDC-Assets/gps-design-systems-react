@@ -1,0 +1,57 @@
+{
+  "datepicker": {
+    "days": {
+      "short": ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+      "long": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    },
+    "calendar": "calendar",
+    "ariaNotSet": "not set",
+    "toggleCalendar": "Toggle calendar, selected date is {{date}}",
+    "navBackYear": "Navigate back one year",
+    "navBackMonth": "Navigate back one month",
+    "navForwardMonth": "Navigate forward one month",
+    "navForwardYear": "Navigate forward one year",
+    "navBackYears": "Navigate back 12 years",
+    "navForwardYears": "Navigate forward 12 years",
+    "navSelectMonthBtn": "{{month}}. Click to select month",
+    "navSelectYearBtn": "{{year}}. Click to select year",
+    "monthGridLabel": "Month selection",
+    "yearGridLabel": "Year selection"
+  },
+  "characterCount": {
+    "allowed": "You can enter up to {{count}} characters",
+    "over": "{{count}} characters over limit",
+    "remaining_one": "{{count}} character remaining",
+    "remaining_other": "{{count}} characters remaining",
+    "zero": "0 characters remaining"
+  },
+  "errorSummary": {
+    "heading": "There is a problem"
+  },
+  "alert": {
+    "closeAriaLabel": "Close this alert"
+  },
+  "pagination": {
+    "ellipsisAriaLabel": "ellipsis indicating non-visible pages"
+  },
+  "collection": {
+    "moreInfo": "More information",
+    "topics": "Topics"
+  },
+  "validation": {
+    "required": "This field is required."
+  },
+  "languageSelector": {
+    "ariaLabel": "Language selector"
+  },
+  "siteAlert": {
+    "closeAriaLabel": "Close alert"
+  },
+  "nav": {
+    "closeAriaLabel": "Close navigation"
+  },
+  "fileInput": {
+    "dragText": "Drag file here or ",
+    "chooseText": "choose from folder"
+  }
+}

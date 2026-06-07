@@ -1,0 +1,5 @@
+/* sfGpsDsUsGovModal */
+
+.usa-modal-overlay {
+  z-index: var(--usa-modal-z-index, 99999);
+}

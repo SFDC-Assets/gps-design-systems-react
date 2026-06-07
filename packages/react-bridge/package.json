@@ -1,0 +1,41 @@
+{
+  "name": "@sfgps-ds/react-bridge",
+  "version": "1.0.0",
+  "description": "Generic LWC-to-React bridge infrastructure — design-system-agnostic. Contains sfGpsDsReactMount, lwcReactConfigLoader, GatewayProvider, AppConfigProvider, MockGateway, and LwcCallbackGateway.",
+  "license": "Apache-2.0",
+  "author": "Salesforce GPS Accelerators",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "main"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.4.0",
+    "@tanstack/react-query": "5.80.6",
+    "react-hook-form": "^7.78.0",
+    "zod": "3.25.56",
+    "zustand": "^5.0.14"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SFDC-Assets/gps-design-systems-react"
+  }
+}

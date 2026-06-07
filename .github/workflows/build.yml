@@ -1,0 +1,84 @@
+name: Build & Stage Artifacts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build React bundle and stage USWDS assets
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Assert USWDS CSS integrity
+        run: |
+          EXPECTED=$(awk '{print $1}' scripts/uswds-css-sha256.txt)
+          CSS_PATH="node_modules/@uswds/uswds/dist/css/uswds.min.css"
+          ACTUAL=$(sha256sum "$CSS_PATH" | awk '{print $1}')
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "SECURITY: uswds.min.css SHA-256 mismatch."
+            echo "  Expected: $EXPECTED"
+            echo "  Actual:   $ACTUAL"
+            echo "If this is an intentional USWDS upgrade, update scripts/uswds-css-sha256.txt."
+            exit 1
+          fi
+          echo "CSS integrity verified: $ACTUAL"
+
+      - name: Export Salesforce Custom Labels
+        if: env.SFDX_AUTH_URL != ''
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: node scripts/export-salesforce-labels.mjs
+
+      - name: Build all artifacts
+        run: npm run build:all
+
+      # Each design system package is responsible for verifying its own artifacts.
+      # Add a parallel verify block here when introducing a new design system package.
+      - name: Verify USWDS artifacts
+        run: |
+          test -f packages/react-uswds/main/default/staticresources/sfGpsDsUsGovReactBundle.js || \
+            (echo "ERROR: sfGpsDsUsGovReactBundle.js not found after build:all" && exit 1)
+          test -f packages/react-uswds/main/default/staticresources/sfGpsDsUsGovAssets.zip || \
+            (echo "ERROR: sfGpsDsUsGovAssets.zip not found after build:all" && exit 1)
+
+      - name: Generate artifact checksums
+        run: |
+          sha256sum \
+            packages/react-uswds/main/default/staticresources/sfGpsDsUsGovReactBundle.js \
+            packages/react-uswds/main/default/staticresources/sfGpsDsUsGovAssets.zip \
+            > packages/react-uswds/main/default/staticresources/checksums.sha256
+          echo "Generated checksums:"
+          cat packages/react-uswds/main/default/staticresources/checksums.sha256
+
+      # USWDS-specific artifact upload. Add a parallel upload step for each additional
+      # design system package, using a distinct artifact name (e.g. react-bundle-ukgds-${{ github.sha }}).
+      - name: Upload React bundle artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: react-bundle-${{ github.sha }}
+          path: |
+            packages/react-uswds/main/default/staticresources/sfGpsDsUsGovReactBundle.js
+            packages/react-uswds/main/default/staticresources/sfGpsDsUsGovReactBundle.resource-meta.xml
+            packages/react-uswds/main/default/staticresources/sfGpsDsUsGovAssets.zip
+            packages/react-uswds/main/default/staticresources/sfGpsDsUsGovAssets.resource-meta.xml
+            packages/react-uswds/main/default/staticresources/checksums.sha256
+          retention-days: 30

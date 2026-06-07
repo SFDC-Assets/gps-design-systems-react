@@ -1,0 +1,446 @@
+/* @sfgps-ds/usgov-react — component styles */
+/* Generated from USWDS 3.13 LWC component stylesheets. */
+/* Load uswds.min.css separately before this file. */
+
+/* === Accordion === */
+/* sfGpsDsUsGovAccordion */
+
+/* === Card === */
+/* sfGpsDsUsGovCard */
+
+/* === CardGroup === */
+/* sfGpsDsUsGovCardGroup */
+
+/* === CharacterCount === */
+:host {
+  display: block;
+}
+
+/* === Checkbox === */
+.usa-checkbox {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+  position: relative;
+}
+
+.usa-checkbox__input {
+  left: -999em;
+  position: absolute;
+}
+
+.usa-checkbox__label {
+  cursor: pointer;
+  display: inherit;
+  font-weight: 400;
+  margin-top: 0;
+  padding-left: 2rem;
+  position: relative;
+}
+
+.usa-checkbox__label::before {
+  background: #fff;
+  border: 2px solid #565c65;
+  border-radius: 2px;
+  content: '';
+  display: block;
+  height: 1.25rem;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 1.25rem;
+}
+
+.usa-checkbox__input:checked + .usa-checkbox__label::after {
+  border-color: #005ea2;
+  border-style: solid;
+  border-width: 0 3px 3px 0;
+  content: '';
+  display: block;
+  height: 0.75rem;
+  left: 0.4375rem;
+  position: absolute;
+  top: 0.125rem;
+  transform: rotate(45deg);
+  width: 0.375rem;
+}
+
+.usa-checkbox--tile {
+  border: 2px solid #c9c9c9;
+  border-radius: 0.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.usa-checkbox__input--tile:checked + .usa-checkbox__label {
+  background-color: rgba(0, 94, 162, 0.1);
+}
+
+/* === Collection === */
+/* sfGpsDsUsGovCollection */
+
+/* === ComboBox === */
+/* USWDS combo-box host styles */
+:host {
+  display: block;
+}
+
+/* === DatePicker === */
+/* USWDS date-picker host styles */
+:host {
+  display: block;
+}
+
+/* === DateRangePicker === */
+:host {
+  display: block;
+}
+
+/* === ErrorSummary === */
+
+/* === FileInput === */
+:host {
+  display: block;
+}
+
+/* === Hero === */
+/* sfGpsDsUsGovHero */
+
+/* === IconList === */
+
+/* === Input === */
+.usa-label {
+  display: block;
+  font-weight: 700;
+  margin-top: 1rem;
+  max-width: 30rem;
+}
+
+.usa-hint {
+  color: #71767a;
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.usa-error-message {
+  color: #b50909;
+  display: block;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+
+.usa-input {
+  border: 1px solid #565c65;
+  border-radius: 0;
+  display: block;
+  font-size: 1.06rem;
+  height: 2.5rem;
+  line-height: 1.3;
+  margin-top: 0.5rem;
+  max-width: 30rem;
+  padding: 0.5rem;
+  width: 100%;
+}
+
+.usa-input--error {
+  border-color: #b50909;
+  border-width: 0.25rem;
+  padding-left: calc(0.5rem - 0.25rem + 1px);
+}
+
+/* === InputMask === */
+:host {
+  display: block;
+}
+
+/* === InputPrefixSuffix === */
+:host {
+  display: block;
+}
+
+/* === MediaBlock === */
+/* sfGpsDsUsGovMediaBlock */
+
+/* === MemorableDate === */
+:host {
+  display: block;
+}
+
+/* === Modal === */
+/* sfGpsDsUsGovModal */
+
+/* === PasswordToggle === */
+:host {
+  display: block;
+}
+
+/* === ProcessList === */
+/* sfGpsDsUsGovProcessList */
+
+/* === ProseBlock === */
+/* sfGpsDsUsGovProseBlock */
+
+/* === Radio === */
+.usa-radio {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+  position: relative;
+}
+
+.usa-radio__input {
+  left: -999em;
+  position: absolute;
+}
+
+.usa-radio__label {
+  cursor: pointer;
+  display: inherit;
+  font-weight: 400;
+  margin-top: 0;
+  padding-left: 2rem;
+  position: relative;
+}
+
+.usa-radio__label::before {
+  background: #fff;
+  border: 2px solid #565c65;
+  border-radius: 50%;
+  content: '';
+  display: block;
+  height: 1.25rem;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 1.25rem;
+}
+
+.usa-radio__input:checked + .usa-radio__label::after {
+  background-color: #005ea2;
+  border-radius: 50%;
+  content: '';
+  display: block;
+  height: 0.625rem;
+  left: 0.3125rem;
+  position: absolute;
+  top: 0.3125rem;
+  width: 0.625rem;
+}
+
+.usa-radio--tile {
+  border: 2px solid #c9c9c9;
+  border-radius: 0.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.usa-radio__input--tile:checked + .usa-radio__label {
+  background-color: rgba(0, 94, 162, 0.1);
+}
+
+/* === RangeInput === */
+:host {
+  display: block;
+}
+
+/* === Search === */
+:host {
+  display: block;
+}
+
+/* === Select === */
+.usa-label {
+  display: block;
+  font-weight: 700;
+  margin-top: 1rem;
+  max-width: 30rem;
+}
+
+.usa-hint {
+  color: #71767a;
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.usa-error-message {
+  color: #b50909;
+  display: block;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+
+.usa-select {
+  appearance: none;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%23565c65' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 0.75rem;
+  border: 1px solid #565c65;
+  border-radius: 0;
+  display: block;
+  font-size: 1.06rem;
+  height: 2.5rem;
+  line-height: 1.3;
+  margin-top: 0.5rem;
+  max-width: 30rem;
+  padding: 0.5rem 2rem 0.5rem 0.5rem;
+  width: 100%;
+}
+
+.usa-input--error {
+  border-color: #b50909;
+  border-width: 0.25rem;
+  padding-left: calc(0.5rem - 0.25rem + 1px);
+}
+
+/* === StepIndicator === */
+/* sfGpsDsUsGovStepIndicator */
+
+/* === Table === */
+/* sfGpsDsUsGovTable */
+
+/* === Textarea === */
+.usa-label {
+  display: block;
+  font-weight: 700;
+  margin-top: 1rem;
+  max-width: 30rem;
+}
+
+.usa-hint {
+  color: #71767a;
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.usa-error-message {
+  color: #b50909;
+  display: block;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+
+.usa-textarea {
+  border: 1px solid #565c65;
+  border-radius: 0;
+  display: block;
+  font-family: inherit;
+  font-size: 1.06rem;
+  line-height: 1.3;
+  margin-top: 0.5rem;
+  max-width: 30rem;
+  padding: 0.5rem;
+  width: 100%;
+}
+
+.usa-input--error {
+  border-color: #b50909;
+  border-width: 0.25rem;
+  padding-left: calc(0.5rem - 0.25rem + 1px);
+}
+
+/* === TimePicker === */
+:host {
+  display: block;
+}
+
+/* === LanguageSelector === */
+.usa-language-container {
+  display: inline-block;
+}
+
+.usa-language__list {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.usa-language__link {
+  text-decoration: underline;
+}
+
+.usa-language__link.usa-current {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* === SidePanel === */
+.usa-side-panel {
+  background: #fff;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 28rem;
+  overflow-y: auto;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 500;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+
+.usa-side-panel--right {
+  right: 0;
+  transform: translateX(100%);
+}
+
+.usa-side-panel--left {
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.usa-side-panel.is-visible {
+  transform: translateX(0);
+}
+
+.usa-side-panel__header {
+  align-items: center;
+  border-bottom: 1px solid #dfe1e2;
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+}
+
+.usa-side-panel__heading {
+  font-size: 1.13rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.usa-side-panel__close {
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.usa-side-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.usa-side-panel__footer {
+  border-top: 1px solid #dfe1e2;
+  padding: 1rem 1.5rem;
+}
+
+/* FRAC-4B: Nav submenu visibility using CSS class instead of the HTML
+ * `hidden` attribute. `hidden` removes the element from the accessibility
+ * tree — JAWS+Firefox cannot resolve the aria-controls pointer from the
+ * parent toggle button. This class hides the submenu visually (clip + height)
+ * while keeping it in the AX tree. The element is not focusable when hidden
+ * because it has no tabIndex and its children have visibility:hidden.
+ */
+.usa-nav__submenu--hidden {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  pointer-events: none;
+}

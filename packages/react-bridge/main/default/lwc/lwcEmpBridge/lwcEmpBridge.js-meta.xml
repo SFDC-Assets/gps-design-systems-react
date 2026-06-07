@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <isExposed>false</isExposed>
+    <description>Utility class — bridges lightning/empApi Platform Events and CDC into the React props channel. Not a visual component; instantiated programmatically by lwcReactConfigLoader subclasses.</description>
+</LightningComponentBundle>

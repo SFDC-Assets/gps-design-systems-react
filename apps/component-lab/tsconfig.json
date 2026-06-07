@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@sfgps-ds/react-uswds": ["../../packages/react-uswds/src/index.ts"],
+      "@sfgps-ds/react-uswds/agentforce": ["../../packages/react-uswds/src/agentforce.ts"],
+      "@gov-ido/gov-components": ["../../packages/gov-components/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

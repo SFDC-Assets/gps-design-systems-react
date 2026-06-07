@@ -1,0 +1,18 @@
+# node_modules should never be deployed to Salesforce
+**/node_modules/**
+**/node_modules
+
+# Build artifacts in the UIBundle are deployed via ui-bundle.json outputDir
+# The dist/ directory is included because the UIBundle deploy needs it
+
+# Exclude public/ directories — these are Vite dev-server directories only;
+# their contents (USWDS fonts/SVGs) are already in dist/uswds-assets/
+**/uiBundles/*/public/**
+
+# Exclude source and config files from deployment — only dist/ is needed
+**/uiBundles/*/src/**
+**/uiBundles/*/scripts/**
+**/uiBundles/*/package.json
+**/uiBundles/*/tsconfig*.json
+**/uiBundles/*/vite.config.ts
+**/uiBundles/*/index.html

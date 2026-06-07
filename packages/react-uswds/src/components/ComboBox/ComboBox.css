@@ -1,0 +1,4 @@
+/* USWDS combo-box host styles */
+:host {
+  display: block;
+}

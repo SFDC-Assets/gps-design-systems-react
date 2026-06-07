@@ -1,0 +1,4 @@
+/* USWDS date-picker host styles */
+:host {
+  display: block;
+}

@@ -1,0 +1,42 @@
+import { useState } from 'react';
+import { FiltersPanel } from '@gov-ido/gov-components';
+import type { FiltersValue } from '@gov-ido/gov-components';
+
+const GROUPS = [
+  {
+    id: 'type',
+    label: 'Benefit type',
+    options: [
+      { id: 'food', label: 'Food assistance' },
+      { id: 'housing', label: 'Housing' },
+      { id: 'healthcare', label: 'Healthcare' },
+    ],
+  },
+  {
+    id: 'status',
+    label: 'Application status',
+    options: [
+      { id: 'open', label: 'Open' },
+      { id: 'pending', label: 'Pending review' },
+    ],
+  },
+];
+
+export default function FiltersPanelPage() {
+  const [filters, setFilters] = useState<FiltersValue>({});
+  const [applied, setApplied] = useState('');
+  return (
+    <main id="main-content" style={{ padding: '24px' }}>
+      <h1>FiltersPanel</h1>
+      <FiltersPanel
+        groups={GROUPS}
+        value={filters}
+        onChange={setFilters}
+        onClearAll={() => { setFilters({}); setApplied('Cleared'); }}
+        onApply={() => setApplied(`Applied: ${JSON.stringify(filters)}`)}
+        resultCount={42}
+      />
+      <p data-testid="result">{applied || 'No filters applied yet'}</p>
+    </main>
+  );
+}

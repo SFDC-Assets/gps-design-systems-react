@@ -1,0 +1,69 @@
+{
+  "passwordInput": {
+    "show": "Show",
+    "hide": "Hide",
+    "showAriaLabel": "Show password",
+    "hideAriaLabel": "Hide password",
+    "visible": "Password is now visible",
+    "hidden": ""
+  },
+  "subdomainLanguageSelector": {
+    "triggerLabel": "Language"
+  },
+  "youtubeEmbed": {
+    "playAriaLabel": "Play video: {{title}}"
+  },
+  "govBanner": {
+    "officialSite": "An official website of the United States government",
+    "officialSiteCustom": "An official website of {{agency}}",
+    "officialSiteMil": "An official website of the United States military",
+    "howYouKnow": "Here's how you know",
+    "dotGovHeading": "Official websites use .{{tld}}",
+    "dotGovBody": "A .gov website belongs to an official government organization in the United States.",
+    "httpsHeading": "Secure websites use HTTPS",
+    "httpsBody": "A lock ( ) or https:// means you've safely connected to the .gov website. Share sensitive information only on official, secure websites."
+  },
+  "intakeFlyout": {
+    "closeAriaLabel": "Close flyout",
+    "headingContact": "New contact",
+    "headingAccount": "New account",
+    "firstNameLabel": "First name",
+    "lastNameLabel": "Last name",
+    "emailLabel": "Email address",
+    "addressLabel": "Mailing address",
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "emailRequired": "Email address is required",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "submitting": "Submitting…"
+  },
+  "externalLinkModal": {
+    "closeAriaLabel": "Close",
+    "headingWithSite": "You are leaving {{siteName}}",
+    "headingGeneric": "You are leaving this site",
+    "body": "You are being redirected to {{domain}}, which is an external website not operated by this agency.",
+    "goBack": "Go back",
+    "visitSite": "Visit site",
+    "visitSiteAriaLabel": "Visit site: {{domain}}"
+  },
+  "prefillNotice": {
+    "body": "We’ve prefilled some of your information from {{source}}",
+    "includesFields": ", including {{fields}}",
+    "updateLink": "Update {{source}}",
+    "opensInNewTab": "(opens in new tab)"
+  },
+  "cookieBanner": {
+    "heading": "Cookie consent",
+    "body": "We use cookies to improve your experience.",
+    "privacyPolicy": "Privacy policy",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "manageCookies": "Manage cookies",
+    "manageHeading": "Manage cookie preferences",
+    "saveSettings": "Save cookie settings",
+    "back": "Back",
+    "required": "(required)"
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/SFDC-Assets/gps-design-systems-react/discussions
+    about: Use GitHub Discussions for questions, usage help, and architecture discussion.
+  - name: Salesforce Known Issues
+    url: https://help.salesforce.com/s/issue
+    about: For platform bugs (LWS, LWR, Apex), check Salesforce Known Issues first.

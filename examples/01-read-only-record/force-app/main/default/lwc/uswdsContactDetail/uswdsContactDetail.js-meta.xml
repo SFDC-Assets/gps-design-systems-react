@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <description>Displays a single Contact record using USWDS SummaryBox and Tag components. Demonstrates the @wire(getRecord) pattern with React.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Page">
+            <!--
+                This property appears in the Experience Builder property panel when a
+                content author selects this component on a page. If the page is a
+                record detail page the platform sets recordId automatically from the
+                URL. On a non-record page the author must paste a Contact ID here.
+            -->
+            <property
+                name="recordId"
+                type="String"
+                label="Record ID"
+                description="The Contact record ID to display. Set automatically when placed on a Contact record page." />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
