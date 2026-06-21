@@ -25,10 +25,15 @@
     "e2e:showcase": "playwright test --config playwright.showcase.config.ts",
     "e2e:showcase:ui": "playwright test --config playwright.showcase.config.ts --ui",
     "dev": "vite --config apps/component-lab/vite.config.ts --port 4173 --host 127.0.0.1",
-    "dev:showcase": "vite --config showcase/main/default/uiBundles/sfGpsDsUsGovShowcase/vite.config.ts --port 4174 --host 127.0.0.1"
+    "dev:showcase": "vite --config showcase/main/default/uiBundles/sfGpsDsUsGovShowcase/vite.config.ts --port 4174 --host 127.0.0.1",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "changeset publish"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
+    "@changesets/changelog-github": "^0.7.0",
+    "@changesets/cli": "^2.31.0",
     "@eslint/js": "^9.39.4",
     "@playwright/test": "^1.60.0",
     "@salesforce/agentforce-conversation-client": "^10.2.0",

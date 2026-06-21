@@ -2,19 +2,20 @@ name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
 
 jobs:
   release:
-    name: Publish to npm
+    name: Publish changed packages
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
+          fetch-depth: 0
           token: ${{ secrets.GH_PAT != '' && secrets.GH_PAT || github.token }}
           persist-credentials: false
 
@@ -43,7 +44,13 @@ jobs:
       - name: Test (react-bridge)
         run: npm run test --workspace=packages/react-bridge
 
-      - name: Publish
-        run: npm publish --workspace=packages/react-uswds --access public
+      - name: Create Version PR or publish
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          publish: npx changeset publish
+          title: 'chore: version packages'
+          commit: 'chore: version packages'
         env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT != '' && secrets.GH_PAT || github.token }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
