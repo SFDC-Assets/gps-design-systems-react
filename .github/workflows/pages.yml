@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
-          token: ${{ secrets.GH_PAT }}
+          token: ${{ secrets.GH_PAT || github.token }}
           persist-credentials: false
 
       - name: Set up Node
@@ -38,7 +38,7 @@ jobs:
         env:
           # Sub-path that GitHub Pages serves this repo under.
           # Change to / if using a custom domain or org/user Pages site.
-          COMPONENT_LAB_BASE: /ps-uswds-react/
+          COMPONENT_LAB_BASE: /gps-design-systems-react/
         run: npm run build --workspace=apps/component-lab
 
       - name: Upload Pages artifact
