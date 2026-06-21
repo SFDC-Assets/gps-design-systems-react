@@ -8,7 +8,7 @@ This guide covers deploying this library to a Salesforce Experience Cloud site u
 
 `@sfgps-ds/react-uswds` is a set of 54 pre-built U.S. Web Design System (USWDS) components — buttons, forms, navigation, alerts, tables, and more — packaged as a standard React library for Salesforce React Experience Cloud. The companion `@gov-ido/gov-components` package adds 8 government-specific components (GovBanner, CookieBanner, PasswordInput, SubdomainLanguageSelector, YouTubeEmbed, IntakeFlyout, ExternalLinkModal, PrefillNotice). Both packages include full `react-i18next` internationalization support.
 
-The components look and behave like a standard government website (think login.gov or vote.gov) out of the box. Deploy them directly to Salesforce Experience Cloud using the [Salesforce React Developer Experience](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/reactdev-overview.html).
+The components look and behave like a standard government website (think login.gov or vote.gov) out of the box. Deploy them directly to Salesforce Experience Cloud using the [Salesforce Multi-Framework developer guide](https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-reactdev-overview.html).
 
 ---
 
@@ -110,7 +110,7 @@ sf org login web --alias my-org
 sf project deploy start --source-dir packages/react-uswds --target-org my-org
 ```
 
-See the [Salesforce React Developer Experience docs](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/reactdev-overview.html) for enabling React components on your Experience Cloud site.
+See the [Salesforce Multi-Framework developer guide](https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-reactdev-overview.html) for enabling React components on your Experience Cloud site.
 
 ### Common setup errors
 

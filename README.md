@@ -13,7 +13,7 @@ Built by Salesforce GPS Accelerators, this library brings the full U.S. Web Desi
 | Layer | What it does |
 |---|---|
 | **React component library** (`packages/react-uswds/src/`) | 54 pure-React USWDS 3.13 components. No Salesforce dependencies. Publishable to npm as `@sfgps-ds/react-uswds`. |
-| **Salesforce React Experience Cloud** | Components deploy directly using Salesforce's native React developer experience — no LWC bridge or IIFE bundle required. See [Salesforce React Developer Experience](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/reactdev-overview.html). |
+| **Salesforce React Experience Cloud** | Components deploy directly using Salesforce's native React developer experience — no LWC bridge or IIFE bundle required. See [Salesforce Multi-Framework developer guide](https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-reactdev-overview.html). |
 
 ---
 
@@ -59,7 +59,9 @@ export default function MyPage() {
 }
 ```
 
-See the [Salesforce React Developer Experience docs](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/reactdev-overview.html) for deploying React components to Experience Cloud.
+See the [Salesforce Multi-Framework developer guide](https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-reactdev-overview.html) for deploying React components to Experience Cloud.
+
+**New to React on Salesforce?** [multiframework-recipes](https://github.com/trailheadapps/multiframework-recipes) is the official Trailhead sample app — it covers GraphQL data fetching, navigation, error handling, and other platform patterns. Use it alongside this library: recipes show you the platform mechanics, this library gives you the USWDS design system on top.
 
 ---
 
