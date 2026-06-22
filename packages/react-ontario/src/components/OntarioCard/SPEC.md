@@ -8,26 +8,30 @@ As a user browsing an Ontario government service or content listing, I want to s
 
 - **LayoutDirection** — `'vertical'` (image above) or `'horizontal'` (image beside content).
 - **HorizontalImagePositionType** — For horizontal cards: `'left'` or `'right'`.
-- **HorizontalImageSizeType** — For horizontal cards: `'one-third'`, `'one-half'`, or `'two-thirds'`.
+- **HorizontalImageSizeType** — For horizontal cards: `'one-fourth'` or `'one-third'`.
 - **HeaderColour** — Optional background colour for the card's header region.
-- **HeadingLevel** — HTML heading level (`h1`–`h6`) for the card title.
+- **HeadingLevel** — HTML heading level (`h2`–`h6`) for the card title. `h1` is not a valid value.
 - **URL props** — `cardLink` and `image` are both URL strings sanitized via `sanitizeHref()`.
 
 ## Props
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `label` | `string` | **Yes** | — | Card title text |
-| `headingLevel` | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | **Yes** | `'h2'` | Heading element level |
+| `label` | `string` | **Yes** | — | Card title text; upstream emits a console warning when absent or empty |
+| `headingLevel` | `'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | **Yes** | `'h2'` | Heading element level; `h1` is not supported; invalid values fall back to `'h2'` |
 | `description` | `string` | No | — | Card body text |
-| `cardLink` | `string` | No | — | Card action URL; **sanitized via `sanitizeHref()`** |
+| `cardLink` | `string` | No | — | Card action URL; **sanitized via `sanitizeHref()`**; when absent the upstream renders `href="#"` |
 | `image` | `string` | No | — | Image URL; **sanitized via `sanitizeHref()`** |
-| `imageAltText` | `string` | No | `''` | Image alt text |
-| `layoutDirection` | `'vertical' \| 'horizontal'` | No | `'vertical'` | Card orientation |
+| `imageAltText` | `string` | No | `''` | Image alt text; defaults to `''` (empty string, not `undefined`) so the `alt` attribute always appears in markup for decorative images |
+| `layoutDirection` | `'vertical' \| 'horizontal'` | No | `'vertical'` | Card orientation; invalid values silently fall back to `'vertical'` |
 | `horizontalImagePositionType` | `'left' \| 'right'` | No | `'left'` | Image position (horizontal only) |
-| `horizontalImageSizeType` | `'one-third' \| 'one-half' \| 'two-thirds'` | No | `'one-third'` | Image proportion (horizontal only) |
-| `headerColour` | `HeaderColour` | No | — | Header region background colour |
-| `ariaLabelText` | `string` | No | — | Accessible label for the card |
+| `horizontalImageSizeType` | `'one-fourth' \| 'one-third'` | No | `'one-third'` | Image proportion (horizontal only); valid values are `'one-fourth'` and `'one-third'` only |
+| `headerColour` | `HeaderColour` | No | `undefined` | Header region background colour; invalid values silently fall back to `undefined` |
+| `ariaLabelText` | `string` | No | — | Accessible label; applied as `aria-label` on **both** the image anchor and the heading anchor inside the card |
+
+### HeaderColour enum values
+
+`'dark-accent'`, `'light-accent'`, `'light-gold'`, `'light-yellow'`, `'light-taupe'`, `'light-green'`, `'light-lime'`, `'light-teal'`, `'light-sky'`, `'light-blue'`, `'light-purple'`, `'light-orange'`, `'light-red'`, `'light-magenta'`, `'gold'`, `'yellow'`, `'taupe'`, `'green'`, `'lime'`, `'teal'`, `'sky'`, `'blue'`, `'purple'`, `'orange'`, `'red'`, `'magenta'`
 
 ## Task List
 
@@ -55,6 +59,10 @@ As a user browsing an Ontario government service or content listing, I want to s
 | 3 | `horizontalImagePositionType` defaults to `'left'` when not provided | `it("horizontalImagePositionType defaults to left")` |
 | 4 | `horizontalImageSizeType` defaults to `'one-third'` when not provided | `it("horizontalImageSizeType defaults to one-third")` |
 | 5 | `imageAltText` defaults to empty string when not provided | `it("imageAltText defaults to empty string")` |
+| 6 | Invalid `layoutDirection` value is not forwarded (upstream falls back to `'vertical'`); wrapper passes the raw prop value through and does not mask upstream validation | `it("forwards invalid layoutDirection value without masking")` |
+| 7 | Invalid `headingLevel` value is not forwarded as a valid heading level; upstream falls back to `'h2'` | `it("forwards invalid headingLevel value without masking")` |
+| 8 | Invalid `headerColour` value falls back to `undefined` in the upstream; wrapper forwards the raw value without masking | `it("forwards invalid headerColour value without masking")` |
+| 9 | `horizontalImageSizeType` accepts `'one-fourth'` as a valid value (not `'one-half'` or `'two-thirds'`) | `it("accepts one-fourth as horizontalImageSizeType")` |
 
 ### Security
 
@@ -73,9 +81,13 @@ As a user browsing an Ontario government service or content listing, I want to s
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations with image and link | `it("has no axe violations with image and link")` |
-| 3 | `ariaLabelText` is applied as `aria-label` on the card element when provided | `it("applies ariaLabelText as aria-label")` |
+| 3 | `ariaLabelText` is forwarded to the web component, which applies it as `aria-label` on both the image anchor and the heading anchor | `it("forwards ariaLabelText to the web component")` |
+| 4 | `imageAltText` defaults to `''` (empty string) so the `alt` attribute is always present in markup for decorative images, not `undefined` | `it("imageAltText empty string ensures alt attribute is present")` |
 
 ## Spec Conformance
 
 - **SEC-1**: Both `cardLink` and `image` are URL props. `sanitizeHref()` is applied to each before forwarding. `image` is a resource URL, not an anchor href, but `data:` image URIs are a known phishing/exfiltration vector and should be blocked by the same allowlist.
 - **WRAP-1**: All non-URL props forwarded unchanged.
+- **ENUM-1**: `horizontalImageSizeType` valid values are `'one-fourth'` and `'one-third'` only. The values `'one-half'` and `'two-thirds'` do not exist in the upstream type definition and must not appear in wrapper TypeScript types.
+- **ENUM-2**: `headingLevel` supports `h2`–`h6` only. `h1` is not in the upstream `headingLevelDefinitions` array and must not be offered as a valid prop value in the wrapper type.
+- **A11Y-1**: `ariaLabelText` is applied by the upstream component to two anchor elements (image link and heading link). The wrapper forwards this prop without modification; it does not control where the attribute is applied.

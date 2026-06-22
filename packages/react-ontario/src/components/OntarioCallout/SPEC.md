@@ -8,17 +8,17 @@ As a user reading an Ontario government page, I want important supplementary inf
 
 - **HeadingContentType** — Controls whether `headingContent` is rendered as plain text (`'string'`) or HTML (`'html'`). When `'html'`, the value is sanitized via `safeHtml()`.
 - **HeadingLevelOptions** — Controls the HTML heading level (`h2`–`h6`) used for the callout heading, maintaining document outline hierarchy.
-- **HighlightColourOptions** — The left-border accent colour: `teal`, `blue`, `green`, `gold`, `red`, and other Ontario Design System colour tokens.
+- **HighlightColourOptions** — The left-border accent colour: `teal`, `blue`, `green`, `gold`, `red`, `purple`, and other Ontario Design System colour tokens.
 
 ## Props
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `headingContent` | `string` | No | — | Heading text or HTML (see `headingContentType`); **HTML mode sanitized via `safeHtml()`** |
+| `headingContent` | `string` | No | — | Heading text or HTML (see `headingContentType`); **HTML mode sanitized via `safeHtml()`**; when omitted the heading element is not rendered at all |
 | `headingContentType` | `'string' \| 'html'` | No | `'string'` | Whether heading is plain text or HTML |
-| `headingType` | `'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | No | — | Heading element level |
+| `headingType` | `'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | No | `'h2'` | Heading element level; upstream defaults to `h2` when omitted |
 | `content` | `string` | No | — | Body text content |
-| `highlightColour` | `'teal' \| 'blue' \| 'green' \| 'gold' \| 'red' \| string` | No | `'teal'` | Left-border accent colour |
+| `highlightColour` | `'teal' \| 'blue' \| 'green' \| 'gold' \| 'red' \| 'purple' \| string` | No | `'teal'` | Left-border accent colour |
 
 ## Task List
 
@@ -34,6 +34,8 @@ As a user reading an Ontario government page, I want important supplementary inf
 | 6 | `headingContent` text is visible in the rendered output | `it("renders headingContent text visibly in the DOM")` |
 | 7 | `content` text is visible in the rendered output | `it("renders content text visibly in the DOM")` |
 | 8 | The correct heading element level (`headingType`) appears in the DOM | `it("renders the specified headingType element in the DOM")` |
+| 9 | `headingType` defaults to `'h2'` when not provided | `it("defaults headingType to h2 when omitted")` |
+| 10 | Heading element is not rendered when `headingContent` is omitted | `it("does not render a heading when headingContent is omitted")` |
 
 ### Props / Variants
 
@@ -65,3 +67,4 @@ As a user reading an Ontario government page, I want important supplementary inf
 
 - **SEC-1**: Sanitization is conditional on `headingContentType`. When `'string'`, the heading is plain text and `safeHtml()` is not called (it would be a no-op anyway but skipping it keeps the wrapper's intent explicit). When `'html'`, `headingContent` is passed through `safeHtml()` before forwarding to the upstream component.
 - **WRAP-1**: `content`, `highlightColour`, `headingType`, and all other props are forwarded unchanged.
+- **WRAP-2**: When `headingContent` is omitted, the wrapper passes no value for that prop; the upstream component suppresses the heading element entirely. The wrapper does not inject a fallback.

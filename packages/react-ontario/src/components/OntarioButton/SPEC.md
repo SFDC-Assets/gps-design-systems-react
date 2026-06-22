@@ -7,20 +7,21 @@ As a user, I want to click a clearly labelled button or link to trigger an actio
 ## Domain Subcomponents
 
 - **ButtonType** — Maps four visual styles (`primary`, `secondary`, `tertiary`, `dangerous`) to Ontario Design System CSS classes.
-- **HtmlType** — Controls the native HTML `type` attribute (`button`, `submit`, `reset`) for form integration.
-- **Link mode** — When `href` is provided the component renders as an `<a>` element; the `href` value is passed through `sanitizeHref()` before reaching the DOM.
+- **HtmlType** — Controls the native HTML `type` attribute (`button`, `submit`, `reset`) for form integration. Silently ignored when `href` is set and the component renders as `<a>`.
+- **Link mode** — When `href` is provided the component renders as an `<a>` element; the `href` value is passed through `sanitizeHref()` before reaching the DOM. `htmlType` has no effect in link mode.
+- **Label priority** — When `label` is provided it overrides slot/children text as the visible button text and sets `aria-label`. When only `ariaLabelText` is provided it overrides only `aria-label` without affecting visible text content. When neither is set, slot/children text is used as both visible content and `aria-label` fallback.
 
 ## Props
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
 | `type` | `'primary' \| 'secondary' \| 'tertiary' \| 'dangerous'` | No | `'secondary'` | Visual style |
-| `htmlType` | `'button' \| 'submit' \| 'reset'` | No | `'button'` | Native button type |
-| `label` | `string` | No | — | Button text (alternative to children) |
+| `htmlType` | `'button' \| 'submit' \| 'reset'` | No | `'button'` | Native button type; ignored when `href` is set |
+| `label` | `string` | No | — | Button text; **overrides slot/children** when set; also sets `aria-label` |
 | `href` | `string` | No | — | When set, renders as `<a>`; **sanitized via `sanitizeHref()`** |
 | `rel` | `string` | No | — | Link `rel` attribute (link mode only) |
 | `target` | `string` | No | — | Link `target` attribute (link mode only) |
-| `ariaLabelText` | `string` | No | — | Overrides accessible label |
+| `ariaLabelText` | `string` | No | — | Overrides `aria-label` only; does NOT change visible button text |
 | `elementId` | `string` | No | — | Sets `id` on the rendered element |
 | `disabled` | `boolean` | No | `false` | Disables the button element |
 | `onClick` | `(e: MouseEvent) => void` | No | — | Click handler |
@@ -37,6 +38,8 @@ As a user, I want to click a clearly labelled button or link to trigger an actio
 | 4 | Renders `label` prop as button text content | `it("renders label prop as text")` |
 | 5 | Renders child elements (children) as button content | `it("renders children")` |
 | 6 | Renders as disabled when `disabled` prop is true | `it("renders as disabled when disabled=true")` |
+| 7 | `label` prop overrides slot/children as visible text when both are provided | `it("label overrides slot content as visible text")` |
+| 8 | `htmlType` prop is not forwarded when `href` is set (link mode ignores htmlType) | `it("does not forward htmlType in link mode")` |
 
 ### Props / Variants
 
@@ -76,9 +79,13 @@ As a user, I want to click a clearly labelled button or link to trigger an actio
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations in link mode | `it("has no axe accessibility violations in link mode")` |
 | 3 | `ariaLabelText` is used as the accessible name of the button | `it("uses ariaLabelText as the accessible name")` |
+| 4 | `ariaLabelText` overrides only `aria-label`; visible button text remains slot/children content | `it("ariaLabelText overrides aria-label without changing visible text")` |
+| 5 | When neither `label` nor `ariaLabelText` is set, slot/children text is used as the accessible name fallback | `it("slot text is used as accessible name when label and ariaLabelText are absent")` |
 
 ## Spec Conformance
 
 - **SEC-1**: `href` is sanitized by our wrapper before being forwarded to the upstream Stencil component. The upstream component does not perform its own href sanitization — this is our responsibility.
 - **SEC-1A**: Mixed-case `javascript:` variants (e.g. `JaVaScRiPt:`) must also be blocked; `sanitizeHref()` normalises to lowercase before scheme comparison.
 - **WRAP-1**: The wrapper applies `sanitizeHref` only to `href`. All other props are forwarded unchanged via spread. This keeps the wrapper minimal and the upstream component in control of rendering.
+- **WRAP-2**: `label` overrides slot/children as visible text content AND sets `aria-label`. `ariaLabelText` overrides only `aria-label` without replacing visible text. These are two distinct label-priority mechanisms confirmed by upstream spec tests.
+- **WRAP-3**: `htmlType` must not be forwarded when `href` is present. In link mode the upstream component renders `<a>` and silently drops `htmlType`; our wrapper should not rely on this silent drop — verify the prop is not forwarded or is explicitly excluded in link mode.

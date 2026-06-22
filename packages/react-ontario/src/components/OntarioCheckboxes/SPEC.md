@@ -7,7 +7,7 @@ As a user filling out an Ontario government form, I want to select one or more o
 ## Domain Subcomponents
 
 - **Caption** — The group's visible legend; accepts a string or a `Caption` object with `captionText` and `captionType` (`default` | `large` | `heading`).
-- **CheckboxOption** — Each option in the `options` array: `value`, `label` (rendered as text or HTML), `checked` (initial state), `disabled`.
+- **CheckboxOption** — Each option in the `options` array: `value`, `elementId`, `label` (rendered as text or HTML), `checked` (initial state), `disabled`.
 - **HintText** — Optional guidance below the legend; accepts a string or `Hint` object.
 - **HintExpander** — Collapsible hint panel for longer guidance.
 
@@ -18,7 +18,7 @@ As a user filling out an Ontario government form, I want to select one or more o
 | `caption` | `Caption \| string` | No | — | Group legend/label |
 | `options` | `CheckboxOption[] \| string` | No | — | Checkbox options array or JSON string |
 | `name` | `string` | No | — | Form field name (shared by all checkboxes) |
-| `value` | `string[] \| string` | No | — | Currently selected values array or JSON string |
+| `value` | `string[] \| string` | No | — | Currently selected values array or JSON string; overrides per-option `checked` flags when provided |
 | `required` | `boolean` | No | `false` | Marks group as required |
 | `errorMessage` | `string` | No | — | Group-level error message |
 | `hintText` | `string \| Hint` | No | — | Hint below legend |
@@ -32,9 +32,10 @@ As a user filling out an Ontario government form, I want to select one or more o
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `value` | `string` | Submitted form value |
+| `value` | `string` | Submitted form value; also used to match against the `value` prop array |
+| `elementId` | `string` | Required unique id used to wire the native `<input id>` to its `<label htmlFor>`; must be unique within the group |
 | `label` | `string` | Displayed label text (plain text) |
-| `checked` | `boolean` | Initial checked state |
+| `checked` | `boolean` | Initial checked state; ignored when the `value` prop is also provided |
 | `disabled` | `boolean` | Disables this option |
 
 ## Task List
@@ -58,6 +59,7 @@ As a user filling out an Ontario government form, I want to select one or more o
 | 13 | Each option's `label` text is present in the DOM and linked to its input via `htmlFor`/`id` | `it("renders each option label linked to its checkbox input")` |
 | 14 | Each option's `value` is set as the `value` attribute on its native input | `it("renders each option value on its native input")` |
 | 15 | `name` prop is applied as the `name` attribute on every checkbox input | `it("applies name prop to all checkbox inputs")` |
+| 16 | Each option's `elementId` is forwarded as the `id` on its native input | `it("forwards elementId as the input id attribute")` |
 
 ### Props / Variants
 
@@ -69,6 +71,9 @@ As a user filling out an Ontario government form, I want to select one or more o
 | 4 | An option with `checked: true` renders its input as checked | `it("renders a checked option as checked")` |
 | 5 | An option with `checked: false` renders its input as unchecked | `it("renders an unchecked option as unchecked")` |
 | 6 | An option with `disabled: true` renders its input as disabled | `it("renders a disabled option as disabled")` |
+| 7 | When `value` prop is provided it takes precedence over per-option `checked` flags | `it("value prop overrides per-option checked flags")` |
+| 8 | When no `value` prop and no `checked` flags are set, the host `value` reflects the options' initially-checked set | `it("host value reflects checked options when value prop is absent")` |
+| 9 | Values in the `value` array that do not match any option's `value` field are silently dropped and a console warning is emitted | `it("ignores value entries that do not match any option and warns")` |
 
 ### Events
 
@@ -81,6 +86,8 @@ As a user filling out an Ontario government form, I want to select one or more o
 | 5 | `customOnChange` is NOT called when a disabled option is clicked | `it("does not call customOnChange when a disabled option is clicked")` |
 | 6 | `customOnBlur` is invoked when a checkbox loses focus | `it("calls customOnBlur when a checkbox loses focus")` |
 | 7 | `customOnFocus` is invoked when a checkbox gains focus | `it("calls customOnFocus when a checkbox gains focus")` |
+| 8 | The wrapper maps `onCheckboxOnChange` to the upstream `checkboxOnChange` custom event; the event detail contains `{ checked, id, value }` | `it("maps onCheckboxOnChange prop to the checkboxOnChange custom event")` |
+| 9 | The upstream component emits a host-level `change` event with `detail.value` equal to the current selected-values array; the wrapper does not suppress it | `it("does not suppress the host-level change event emitted by the upstream component")` |
 
 ### Accessibility
 
@@ -96,3 +103,5 @@ As a user filling out an Ontario government form, I want to select one or more o
 
 - **WRAP-1**: This is a pass-through wrapper. All props are forwarded unchanged to the upstream Stencil component. Checkbox option `label` values are plain text strings (not HTML-rendered by the upstream component), so `safeHtml()` is not applied.
 - **NO-SANITIZE**: `value` is a controlled form selection array passed back to the application — not rendered as HTML. No sanitization is applied.
+- **VALUE-PRIORITY**: When the `value` prop is supplied it is authoritative. Per-option `checked` flags serve as the initial state only when `value` is absent. Values in the `value` array that have no matching option are silently dropped by the upstream component and a `console.warn` is emitted.
+- **EVENT-MAP**: The upstream component emits two events on a checkbox change: (1) a host `change` DOM event with `detail: { value: string[] }` representing the full current selection, and (2) a custom `checkboxOnChange` event with `detail: { checked: boolean, id: string, value: string }` for the individual checkbox that changed. The React wrapper must map the `onCheckboxOnChange` prop to the `checkboxOnChange` event listener.

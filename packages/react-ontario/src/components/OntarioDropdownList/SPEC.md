@@ -7,7 +7,7 @@ As a user filling out an Ontario government form, I want to select a single valu
 ## Domain Subcomponents
 
 - **Caption** — Visible label; accepts a string or `Caption` object with `captionText` and `captionType` (`default` | `large` | `heading`).
-- **DropdownOption** — Each option in the list: `value` (submitted), `label` (displayed), `disabled` (optional).
+- **DropdownOption** — Each option in the list: `value` (submitted), `label` (displayed), `disabled` (optional), `selected` (optional — overridden when `value` prop is also set).
 - **HintText** — Optional guidance below the label; string or `Hint` object.
 - **HintExpander** — Collapsible hint panel for longer guidance.
 
@@ -18,15 +18,15 @@ As a user filling out an Ontario government form, I want to select a single valu
 | `caption` | `Caption \| string` | **Yes** | — | Field label |
 | `name` | `string` | **Yes** | — | Form field name |
 | `options` | `DropdownOption[] \| string` | **Yes** | — | Select options or JSON string |
-| `value` | `string` | No | — | Currently selected value |
+| `value` | `string` | No | — | Currently selected value; overrides any `selected` flag on individual options; if value does not match any option the component warns and falls back to the first option |
 | `required` | `boolean` | No | `false` | Marks field required |
-| `isEmptyStartOption` | `boolean \| string` | No | `false` | Show blank first option |
+| `isEmptyStartOption` | `boolean \| string` | No | `false` | When truthy, prepends a blank first option; when a non-empty string the string is used as the option label and the option value is `""` |
 | `errorMessage` | `string` | No | — | Error message to display |
 | `hintText` | `string \| Hint` | No | — | Hint below label |
 | `hintExpander` | `HintExpander \| string` | No | — | Collapsible hint panel |
 | `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
 | `elementId` | `string` | No | — | Sets `id` on the element |
-| `customOnChange` | `(event: Event) => void` | No | — | Custom change handler |
+| `customOnChange` | `(event: Event) => void` | No | — | Custom change handler; maps to the upstream `dropdownOnChange` custom event (detail: `{ id, value }`) |
 | `customOnBlur` | `(event: Event) => void` | No | — | Custom blur handler |
 | `customOnFocus` | `(event: Event) => void` | No | — | Custom focus handler |
 
@@ -50,6 +50,9 @@ As a user filling out an Ontario government form, I want to select a single valu
 | 12 | Caption text is rendered and linked to the select via `htmlFor`/`id` | `it("links label to select via htmlFor and id")` |
 | 13 | Does not render an empty `<label>` when caption is omitted or empty | `it("does not render empty label when caption omitted")` |
 | 14 | Disabled individual option renders as disabled `<option>` | `it("renders disabled option as disabled")` |
+| 15 | When `isEmptyStartOption` is a non-empty string, the first option label is that string and its value is `""` | `it("isEmptyStartOption string sets first option label and empty value")` |
+| 16 | `value` prop overrides `selected: true` flag on an individual option | `it("value prop overrides selected flag on option")` |
+| 17 | When `value` does not match any option, wrapper forwards it and the upstream component falls back to the first option with a console warning | `it("forwards non-matching value and upstream falls back to first option")` |
 
 ### Props
 
@@ -66,6 +69,9 @@ As a user filling out an Ontario government form, I want to select a single valu
 | 3 | `customOnChange` is called exactly once when the user selects an option | `it("customOnChange is called once on selection")` |
 | 4 | `customOnChange` receives the change event | `it("customOnChange receives the change event")` |
 | 5 | Passes `customOnFocus` handler through | `it("passes customOnFocus handler through")` |
+| 6 | Upstream `dropdownOnChange` custom event carries `detail: { id, value }` — wrapper's `customOnChange` prop maps to this event name | `it("customOnChange maps to dropdownOnChange custom event with id and value in detail")` |
+| 7 | Native `input` host event is emitted with `detail.value` equal to the selected option value | `it("native input event is emitted with detail.value on selection")` |
+| 8 | Native `change` host event is emitted with `detail.value` equal to the selected option value | `it("native change event is emitted with detail.value on selection")` |
 
 ### Accessibility
 
@@ -84,3 +90,6 @@ As a user filling out an Ontario government form, I want to select a single valu
 
 - **WRAP-1**: Pass-through wrapper. Option `label` and `value` are plain text strings — no sanitization required.
 - **NO-SANITIZE**: `value` is the user's selection passed back to the application, not rendered as HTML.
+- **EVENT-MAP**: `customOnChange` maps to the upstream `dropdownOnChange` custom event (not the generic `onChange`). The event detail carries `{ id: string, value: string }`.
+- **VALUE-FALLBACK**: When `value` does not match any option the upstream component silently falls back to the first valid option and emits a console warning. The wrapper does not need to guard against this but tests should not assert a specific selected index when passing an invalid value.
+- **VALUE-PRIORITY**: When both `value` prop and a `selected: true` flag on a `DropdownOption` are present, the `value` prop wins.

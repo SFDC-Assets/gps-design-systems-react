@@ -8,11 +8,15 @@ As a user on an Ontario government site, I want to enter a search query into a c
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
+| `caption` | `Caption \| string` | No | — | Label text for the search input. `Caption` object supports `{ captionText, captionType }`. Rendered as a visible `<label>`. |
+| `required` | `boolean` | No | `false` | When `true`, the label displays a required flag; when `false`, it displays an optional flag. |
 | `placeholder` | `string` | No | — | Input placeholder text |
-| `value` | `string` | No | — | Controlled input value |
+| `value` | `string` | No | `''` | Controlled input value; defaults to empty string when omitted |
 | `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
-| `elementId` | `string` | No | — | Sets `id` on the input |
-| `performSearch` | `(searchQuery: string) => Promise<void>` | No | — | Async callback called on form submit |
+| `elementId` | `string` | No | — | Identifier for the component instance; returned by the `getId()` method. Does NOT set the search input's `id` (that is hardcoded to `ontario-search-input-field` by the upstream component). |
+| `hintText` | `string \| Hint` | No | — | Hint text displayed below the label. `Hint` object supports `{ hint, hintContentType }`. |
+| `performSearch` | `(searchQuery: string) => Promise<void>` | No | — | Async callback called on form submit with the current input value |
+| `customOnInput` | `(event: Event) => void` | No | — | Custom handler for native input events (fires on every keystroke) |
 | `customOnChange` | `(event: Event) => void` | No | — | Custom change handler |
 | `customOnBlur` | `(event: Event) => void` | No | — | Custom blur handler |
 | `customOnFocus` | `(event: Event) => void` | No | — | Custom focus handler |
@@ -30,6 +34,19 @@ As a user on an Ontario government site, I want to enter a search query into a c
 | 5 | Renders a submit button accessible by name | `it("renders the submit button")` |
 | 6 | Submit button label is in French when `language="fr"` | `it("renders submit button label in French when language is fr")` |
 | 7 | `value` prop sets the initial input value | `it("uses value prop as initial input value")` |
+| 8 | Passes `caption` string through | `it("passes caption string prop through")` |
+| 9 | Passes `caption` object (`{ captionText, captionType }`) through | `it("passes caption object prop through")` |
+| 10 | Passes `required` through | `it("passes required prop through")` |
+| 11 | Passes `hintText` string through | `it("passes hintText string prop through")` |
+| 12 | Passes `hintText` object (`{ hint, hintContentType }`) through | `it("passes hintText object prop through")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `value` defaults to empty string when omitted | `it("value defaults to empty string when omitted")` |
+| 2 | `required` defaults to `false` when omitted | `it("required defaults to false when omitted")` |
+| 3 | `language` defaults to `'en'` when omitted | `it("language defaults to en when omitted")` |
 
 ### Events
 
@@ -41,6 +58,20 @@ As a user on an Ontario government site, I want to enter a search query into a c
 | 4 | `customOnChange` is called with the new value string when the input changes | `it("calls customOnChange with new value on input change")` |
 | 5 | `customOnBlur` is called when the input loses focus | `it("calls customOnBlur on input blur")` |
 | 6 | `customOnFocus` is called when the input gains focus | `it("calls customOnFocus on input focus")` |
+| 7 | Passes `customOnInput` handler through | `it("passes customOnInput handler through")` |
+| 8 | `customOnInput` is called on every keystroke (input event) | `it("calls customOnInput on input event")` |
+| 9 | `searchOnSubmit` custom event is emitted with the current value string on submit | `it("emits searchOnSubmit event with current value on submit")` |
+| 10 | `inputOnChange` custom event is emitted when the input value changes | `it("emits inputOnChange event on input change")` |
+| 11 | `inputOnBlur` custom event is emitted when the input loses focus | `it("emits inputOnBlur event on input blur")` |
+| 12 | `inputOnFocus` custom event is emitted when the input gains focus | `it("emits inputOnFocus event on input focus")` |
+| 13 | `inputOnInput` custom event is emitted on every keystroke | `it("emits inputOnInput event on input")` |
+
+### Public Methods
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `getId()` returns the value of `elementId` when set | `it("getId returns the elementId value when set")` |
+| 2 | `getId()` returns an empty string when `elementId` is omitted | `it("getId returns empty string when elementId is omitted")` |
 
 ### Accessibility
 
@@ -54,3 +85,6 @@ As a user on an Ontario government site, I want to enter a search query into a c
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required. `value` is user input returned to the application, not rendered as HTML.
+- **NOTE**: The search input's `id` is hardcoded to `ontario-search-input-field` by the upstream component's render method. `elementId` tracks the component instance identifier only and is surfaced via the `getId()` public method. Wrapper tests for `elementId` / `getId()` should use `page.rootInstance.getId()` or a forwarded ref, not the DOM input `id`.
+- **NOTE**: `customOnInput` and `customOnChange` are distinct props. `customOnInput` fires on every keystroke; `customOnChange` fires on the change event. Both must be forwarded independently.
+- **NOTE**: The upstream component emits five custom events: `searchOnSubmit`, `inputOnInput`, `inputOnChange`, `inputOnBlur`, `inputOnFocus`. Wrapper event prop names must map correctly to these event names.

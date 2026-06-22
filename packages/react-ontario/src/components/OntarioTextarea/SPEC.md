@@ -25,7 +25,7 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 | `hintText` | `string` | No | — | Hint below label |
 | `hintExpander` | `HintExpander \| string` | No | — | Collapsible hint panel |
 | `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
-| `elementId` | `string` | No | — | Sets `id` on the element |
+| `elementId` | `string` | No | — | Sets `id` on the element; returned by `getId()` |
 | `disabled` | `boolean` | No | `false` | Disables the textarea |
 | `inputValidator` | `(value: string) => Promise<string \| null>` | No | — | Async validation function |
 | `customOnChange` | `(event: Event) => void` | No | — | Custom change handler |
@@ -52,6 +52,7 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 | 12 | `disabled` prop renders the textarea as disabled | `it("disabled prop makes the native textarea disabled")` |
 | 13 | `errorMessage` causes an alert region to appear in the DOM | `it("errorMessage renders an alert region")` |
 | 14 | `hintText` renders hint text below the label | `it("renders hintText below the label")` |
+| 15 | When `value` is updated externally on the wrapper, the underlying web component reflects the new value | `it("reflects external value updates on the web component")` |
 
 ### Props
 
@@ -59,6 +60,7 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 |---|------|---------|
 | 1 | `hintText` sets `aria-describedby` on the textarea pointing to the hint element | `it("hintText sets aria-describedby on the textarea")` |
 | 2 | `disabled` is `false` by default (textarea is not disabled when prop omitted) | `it("textarea is not disabled by default")` |
+| 3 | `elementId` prop is forwarded and accessible as the element's id; `getId()` returns the same value | `it("elementId is forwarded and getId() returns it")` |
 
 ### Events
 
@@ -69,6 +71,9 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 | 3 | `customOnChange` is called with the new string value when user types | `it("customOnChange is called with new value on input")` |
 | 4 | `customOnBlur` is called once when the textarea loses focus | `it("customOnBlur is called once on blur")` |
 | 5 | Blurring a required empty textarea triggers error display | `it("blurring required empty textarea shows error")` |
+| 6 | The web component emits a custom `inputOnChange` event on change; the wrapper's `customOnChange` prop maps to this event | `it("customOnChange maps to the inputOnChange custom event")` |
+| 7 | A native `input` event on the textarea keeps the host `value` in sync (value updates without a full change cycle) | `it("native input event keeps host value in sync")` |
+| 8 | After a `change` event, the host element re-emits a synthetic `change` event with the updated value accessible on `event.target.value` | `it("host re-emits synthetic change event with updated value on target")` |
 
 ### Security
 
@@ -90,3 +95,5 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required. Mirrors `OntarioInput` pattern. `value` is user-entered text returned to the application, not rendered as HTML.
+- **WRAP-2**: The upstream web component emits `inputOnChange` (not a standard DOM event) on textarea change. The React wrapper's `customOnChange` prop must attach to this custom event name on the web component element.
+- **WRAP-3**: The upstream component exposes a public `getId()` method. The wrapper must forward a `ref` to the host web component element so callers can invoke `getId()` directly.

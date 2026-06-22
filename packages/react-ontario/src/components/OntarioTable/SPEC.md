@@ -6,9 +6,9 @@ As a user reviewing data from an Ontario government service, I want to see infor
 
 ## Domain Subcomponents
 
-- **TableColumnOptions** — Column definition: `title` (header text), `key` (maps to row data), `type` (e.g., `'numeric'` for right-alignment).
-- **TableRowOptions** — Row data: a `data` object where each key maps to a `TableCellOptions` value. Cell values may be strings; those containing HTML are sanitized via `safeHtml()`.
-- **zebraStripes** — Row striping: `'auto'` (enabled when ≥5 rows), `'disabled'` (always off).
+- **TableColumnOptions** — Column definition: `title` (header text), `key` (maps to row data), `type` (e.g., `'numeric'` for right-alignment), `colSpan` (optional column span integer).
+- **TableRowOptions** — Row data: a `data` object where each key maps to a `TableCellOptions` value. Cell values may be strings; those containing HTML are sanitized via `safeHtml()`. Rows may also carry `highlight`, `footer`, or `subtotal` flags that the upstream component uses to apply special styling.
+- **zebraStripes** — Row striping: `'auto'` (enabled when ≥5 rows), `'enabled'` (always on), `'disabled'` (always off).
 
 ## Props
 
@@ -28,12 +28,16 @@ As a user reviewing data from an Ontario government service, I want to see infor
 | `title` | `string` | Column header text (plain text) |
 | `key` | `string` | Maps to keys in row data objects |
 | `type` | `string` | Optional; `'numeric'` right-aligns the column |
+| `colSpan` | `number` | Optional; integer column span applied to the header cell |
 
 ### `TableRowOptions` shape
 
 | Field | Type | Notes |
 |-------|------|-------|
 | `data` | `Record<string, TableCellOptions>` | Map of column key → cell value |
+| `highlight` | `string \| boolean` | Optional; marks the row as highlighted (e.g. `"true"` or `true`) |
+| `footer` | `boolean` | Optional; marks the row as a footer/total row |
+| `subtotal` | `string \| boolean` | Optional; marks the row as a subtotal row (e.g. `"true"` or `true`) |
 
 ## Task List
 
@@ -59,6 +63,10 @@ As a user reviewing data from an Ontario government service, I want to see infor
 | 16 | Never applies zebra-stripe styling when `zebraStripes` is `'disabled'`, regardless of row count | `it("never applies zebra stripes when zebraStripes is disabled")` |
 | 17 | Applies a right-alignment class/attribute to cells in a column whose `type` is `'numeric'` | `it("right-aligns numeric column cells")` |
 | 18 | Applies a right-alignment class/attribute to the header cell of a `'numeric'` column | `it("right-aligns numeric column header cell")` |
+| 19 | Forwards a row's `highlight` flag unchanged so the upstream component can apply highlight styling | `it("forwards highlight row flag through")` |
+| 20 | Forwards a row's `footer` flag unchanged so the upstream component can apply footer styling | `it("forwards footer row flag through")` |
+| 21 | Forwards a row's `subtotal` flag unchanged so the upstream component can apply subtotal styling | `it("forwards subtotal row flag through")` |
+| 22 | Forwards a column's `colSpan` value unchanged so the upstream component can apply the span | `it("forwards colSpan on column through")` |
 
 ### Props
 
@@ -67,6 +75,8 @@ As a user reviewing data from an Ontario government service, I want to see infor
 | 1 | `condensed` defaults to `false` when not supplied | `it("condensed defaults to false")` |
 | 2 | `fullWidth` defaults to `false` when not supplied | `it("fullWidth defaults to false")` |
 | 3 | `zebraStripes` defaults to `'auto'` when not supplied | `it("zebraStripes defaults to auto")` |
+| 4 | Row `highlight`, `footer`, and `subtotal` fields are passed through to the web component without modification | `it("row metadata flags are forwarded unchanged")` |
+| 5 | Column `colSpan` field is passed through to the web component without modification | `it("column colSpan is forwarded unchanged")` |
 
 ### Security
 
@@ -91,4 +101,5 @@ As a user reviewing data from an Ontario government service, I want to see infor
 
 - **SEC-1**: Cell sanitization applies only to string cell values that are detected as containing HTML (i.e., contain `<` characters). Plain text strings with no HTML are passed through unchanged — this prevents double-encoding of legitimate text like `"Price < $10"`. Use `/<[a-z][\s\S]*>/i.test(cellValue)` as the detection heuristic before calling `safeHtml()`.
 - **JSON-1**: When `tableData` or `tableColumns` are passed as JSON strings, the wrapper parses, processes, and re-serializes before forwarding — preserving the upstream's JSON-string input contract.
-- **WRAP-1**: `caption`, `condensed`, `fullWidth`, `zebraStripes`, and column `title`/`key`/`type` values are forwarded unchanged.
+- **WRAP-1**: `caption`, `condensed`, `fullWidth`, `zebraStripes`, and column `title`/`key`/`type`/`colSpan` values are forwarded unchanged.
+- **WRAP-2**: Row-level metadata fields (`highlight`, `footer`, `subtotal`) are part of the `TableRowOptions` contract and must be forwarded unchanged alongside `data`. The wrapper must not strip these fields during sanitization or JSON re-serialization.

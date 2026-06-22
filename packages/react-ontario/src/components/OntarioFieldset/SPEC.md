@@ -9,7 +9,7 @@ As a user filling out an Ontario government form, I want related form controls g
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
 | `legend` | `string` | **Yes** | — | Fieldset legend text (group label) |
-| `legendSize` | `'default' \| 'large' \| 'heading'` | **Yes** | `'default'` | Legend visual size |
+| `legendSize` | `'default' \| 'large' \| 'heading'` | No | `'default'` | Legend visual size; upstream spec confirms component renders correctly when this prop is omitted |
 
 ## Slots / Children
 
@@ -33,6 +33,7 @@ Accepts form control children (inputs, checkboxes, radios) rendered inside the f
 | 10 | Applies the correct size modifier class to legend when `legendSize` is `'heading'` | `it("applies heading size class to legend when legendSize is heading")` |
 | 11 | Omits the `<legend>` element when `legend` prop is not provided | `it("renders without a legend when legend prop is omitted")` |
 | 12 | Renders multiple children inside the fieldset | `it("renders multiple children inside the fieldset")` |
+| 13 | Renders correctly with only `legend` provided and no `legendSize` (upstream default contract) | `it("renders with default legendSize when legendSize prop is omitted")` |
 
 ### Accessibility
 
@@ -44,3 +45,4 @@ Accepts form control children (inputs, checkboxes, radios) rendered inside the f
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. `legend` is plain text — no sanitization required.
+- **DEFAULT-1**: `legendSize` is optional; the upstream component applies `'default'` sizing when the prop is omitted, confirmed by the upstream Stencil spec test `"should render the default legend size if no legendSize prop is passed"`.

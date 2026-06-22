@@ -16,8 +16,9 @@ As a user filling out an Ontario government form, I want to expand a collapsible
 | `hint` | `string` | **Yes** | — | Trigger/toggle label text |
 | `content` | `string` | **Yes** | — | Expanded guidance; HTML when `contentType='html'` |
 | `contentType` | `'string' \| 'html'` | No | `'string'` | How `content` is rendered |
-| `elementId` | `string` | No | — | Sets `id` on the element |
+| `elementId` | `string` | No | — | Sets `id` on the element; drives button and panel ids internally |
 | `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
+| `ariaControls` | `string` | No | — | Forwarded as `aria-controls` on the host element; consumed by upstream to link the expander button to its controlled panel |
 
 ## Task List
 
@@ -40,6 +41,7 @@ As a user filling out an Ontario government form, I want to expand a collapsible
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | `contentType` defaults to `'string'` when omitted | `it("contentType defaults to string when not provided")` |
+| 2 | `ariaControls` is forwarded as the `aria-controls` attribute on the host element | `it("forwards ariaControls as aria-controls on the host element")` |
 
 ### Security
 
@@ -72,4 +74,4 @@ As a user filling out an Ontario government form, I want to expand a collapsible
 ## Spec Conformance
 
 - **SEC-1D** (conditional): `content` is sanitized via `safeHtml()` only when `contentType='html'`. When `contentType='string'` (the default), the content is plain text and rendered as-is. The `safeHtml()` guard must check this flag before sanitizing.
-- **WRAP-1**: `hint`, `elementId`, `language` forwarded unchanged.
+- **WRAP-1**: `hint`, `elementId`, `language`, `ariaControls` forwarded unchanged.

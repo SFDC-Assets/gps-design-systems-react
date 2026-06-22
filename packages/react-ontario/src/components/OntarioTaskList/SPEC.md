@@ -8,13 +8,15 @@ As a user completing a multi-step Ontario government process, I want to see an o
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `taskListTitle` | `string` | **Yes** | — | Accessible title for the task list |
-| `onTaskListStatusChange` | `(status: TaskListStatus) => void` | No | — | Fired when any task's status changes |
-| `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
+| `label` | `string` | **Yes** | — | Heading text for the task list; upstream prop is `label`, not `taskListTitle` |
+| `headingLevel` | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5'` | No | `'h2'` | HTML heading element to use; invalid values fall back to `'h2'` with a console warning |
+| `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language; controls completion-text output |
 
 ## Slots / Children
 
 Accepts `OntarioTask` components as children (slot-based). The wrapper passes children through to the underlying web component unchanged. Each child `OntarioTask` handles its own `link` sanitization per its own SPEC.
+
+Task count (completed / total) is computed by the upstream component via `MutationObserver` watching `data-task-status` attributes on slotted `ontario-task` children — no event prop is needed on the React wrapper for this.
 
 ## Task List
 
@@ -22,14 +24,15 @@ Accepts `OntarioTask` components as children (slot-based). The wrapper passes ch
 
 | # | Task | Test(s) |
 |---|------|---------|
-| 1 | Renders without crashing with required `taskListTitle` | `it("renders without crashing")` |
-| 2 | Passes `taskListTitle` through | `it("passes taskListTitle prop through")` |
-| 3 | Passes `language` through | `it("passes language prop through")` |
+| 1 | Renders without crashing with required `label` | `it("renders without crashing")` |
+| 2 | Passes `label` through to the underlying web component | `it("passes label prop through")` |
+| 3 | Passes `language` through to the underlying web component | `it("passes language prop through")` |
 | 4 | Renders `OntarioTask` children | `it("renders OntarioTask children")` |
 | 5 | Renders the correct number of child `OntarioTask` items | `it("renders correct number of OntarioTask children")` |
-| 6 | Renders without crashing when no optional props are provided (only `taskListTitle`) | `it("renders with only required props")` |
+| 6 | Renders without crashing when no optional props are provided (only `label`) | `it("renders with only required props")` |
 | 7 | Renders without crashing when zero children are provided | `it("renders with no children")` |
 | 8 | Renders task heading text for each child task | `it("renders task heading text for each child")` |
+| 9 | Forwards updated `label` value when prop changes after initial render | `it("forwards updated label when prop changes")` |
 
 ### Props
 
@@ -37,12 +40,15 @@ Accepts `OntarioTask` components as children (slot-based). The wrapper passes ch
 |---|------|---------|
 | 1 | Defaults `language` to `'en'` when prop is omitted | `it("defaults language to en when not provided")` |
 | 2 | Passes `language="fr"` through to the underlying web component | `it("passes fr language prop through")` |
+| 3 | Passes `headingLevel` through to the underlying web component | `it("passes headingLevel prop through")` |
+| 4 | Defaults `headingLevel` to `'h2'` when prop is omitted | `it("defaults headingLevel to h2 when not provided")` |
+| 5 | Passes all valid `headingLevel` enum values (`'h1'`–`'h5'`) through without modification | `it("passes each valid headingLevel value through")` |
 
 ### Events
 
 | # | Task | Test(s) |
 |---|------|---------|
-| 1 | `onTaskListStatusChange` is called when a child task status changes | `it("calls onTaskListStatusChange when task status changes")` |
+| 1 | No React event prop is required for task-count updates; the upstream component tracks `data-task-status` changes internally via `MutationObserver` | `it("does not require onTaskListStatusChange event prop")` |
 
 ### Accessibility
 
@@ -54,3 +60,6 @@ Accepts `OntarioTask` components as children (slot-based). The wrapper passes ch
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required at this level. Child `OntarioTask` components each sanitize their own `link` prop.
+- **PROP-LABEL**: The upstream web component prop is `label` (not `taskListTitle`). React wrapper must forward as `label`.
+- **PROP-HEADINGLEVEL**: `headingLevel` accepts `'h1' | 'h2' | 'h3' | 'h4' | 'h5'`; default is `'h2'`. The upstream component validates and falls back to `'h2'` for invalid values — the wrapper passes the prop through and relies on upstream validation.
+- **NO-STATUS-EVENT**: The upstream component has no custom event for task status changes. Progress tracking is handled internally by the upstream component's `MutationObserver`. Do not add an `onTaskListStatusChange` event prop to the wrapper.

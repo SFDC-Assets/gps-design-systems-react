@@ -7,15 +7,17 @@ As a user on an Ontario government page, I want to see a clearly styled page-lev
 ## Domain Subcomponents
 
 - **PageAlertType** — Maps four severity levels (`informational`, `warning`, `success`, `error`) to distinct Ontario Design System visual styles and ARIA semantics.
-- **Sanitized content** — `content` accepts a string that may contain admin-authored HTML markup; it is sanitized via `safeHtml()` before being rendered to prevent XSS.
+- **Sanitized content** — `content` accepts a string that may contain admin-authored HTML markup; it is sanitized via `safeHtml()` before being forwarded to the upstream component to prevent XSS.
+- **Slot-based content** — When `content` prop is omitted, React children are forwarded as slot content to the upstream component's `<slot>` fallback path. Children are NOT sanitized by our wrapper (consumer is responsible).
 
 ## Props
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `type` | `'informational' \| 'warning' \| 'success' \| 'error'` | No | `'informational'` | Alert severity |
-| `heading` | `string` | No | — | Alert heading text |
-| `content` | `string` | No | — | Alert body; **may contain HTML — sanitized via `safeHtml()`** |
+| `type` | `'informational' \| 'warning' \| 'success' \| 'error'` | No | `'informational'` | Alert severity. Invalid values fall back to `'informational'` with a console warning (upstream behaviour). |
+| `heading` | `string` | No | — | Alert heading text. When omitted, the upstream component renders an empty heading element — not an error. |
+| `content` | `string` | No | — | Alert body string; **sanitized via `safeHtml()`** before being forwarded as the `content` attribute. Upstream wraps this value in a `<p>` element. Mutually exclusive with slot children — when both are provided, `content` prop takes precedence (upstream behaviour). |
+| `children` | `ReactNode` | No | — | Forwarded as slot children when `content` prop is absent. Upstream renders children via `<slot>`. Not sanitized by our wrapper. |
 
 ## Task List
 
@@ -31,6 +33,8 @@ As a user on an Ontario government page, I want to see a clearly styled page-lev
 | 6 | Heading text is visible in the rendered output | `it("renders heading text in DOM")` |
 | 7 | Content HTML is rendered into the DOM | `it("renders content HTML into DOM")` |
 | 8 | Root alert element is present in the document | `it("renders root alert element")` |
+| 9 | Renders React children as slot content when `content` prop is absent | `it("renders children as slot content when content prop is absent")` |
+| 10 | When `heading` is omitted, component renders without error | `it("renders without heading without crashing")` |
 
 ### Props / Variants
 
@@ -43,6 +47,8 @@ As a user on an Ontario government page, I want to see a clearly styled page-lev
 | 5 | Passes `data-testid` through to the root element | `it("passes data-testid through to root element")` |
 | 6 | Passes `aria-label` through to the root element | `it("passes aria-label through to root element")` |
 | 7 | Merges consumer `className` with Ontario Design System classes | `it("merges consumer className with ODS classes")` |
+| 8 | When `content` prop and children are both provided, `content` prop takes precedence (upstream renders `content` in `<p>`, ignores slot) | `it("content prop takes precedence over children when both provided")` |
+| 9 | Invalid `type` value is still forwarded; upstream falls back to `informational` with console warning | `it("forwards invalid type value and upstream falls back to informational")` |
 
 ### Security
 
@@ -64,8 +70,11 @@ As a user on an Ontario government page, I want to see a clearly styled page-lev
 | 3 | Uses `role="alert"` for `error` type | `it("uses role=alert for error type")` |
 | 4 | Uses `role="status"` for `informational` type | `it("uses role=status for informational type")` |
 | 5 | No axe violations when both `heading` and `content` are provided | `it("has no axe violations with heading and content")` |
+| 6 | No axe violations when content is delivered via slot children (no `content` prop) | `it("has no axe violations with slot children")` |
 
 ## Spec Conformance
 
-- **SEC-1**: `content` is sanitized by our wrapper via `safeHtml()` before being forwarded to the upstream component. The upstream Stencil component accepts a raw string and renders it as HTML — sanitization is our responsibility.
+- **SEC-1**: `content` is sanitized by our wrapper via `safeHtml()` before being forwarded to the upstream component as the `content` attribute. The upstream Stencil component accepts a raw string and renders it inside a `<p>` element — sanitization is our responsibility.
 - **WRAP-1**: `type` and `heading` are forwarded unchanged.
+- **WRAP-2**: `children` (React slot content) are forwarded unchanged when `content` prop is absent. The upstream component's `renderContent()` method uses `<slot>` as a fallback when its `content` prop is falsy, so React children flow through to that slot naturally. Our wrapper does not sanitize slot children.
+- **WRAP-3**: The upstream component has two mutually exclusive content paths: (a) `content` prop set → upstream renders `<p>{content}</p>` in the body; (b) `content` prop absent → upstream renders `<slot>` and children flow through. When our wrapper receives both `content` prop and React children, it should forward `content` and let upstream's precedence rule apply.

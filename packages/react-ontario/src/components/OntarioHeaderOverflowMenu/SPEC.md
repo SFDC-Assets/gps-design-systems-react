@@ -6,7 +6,7 @@ As a user on a narrow viewport in an Ontario government application, I want to a
 
 ## Domain Subcomponents
 
-- **MenuItem** — Each overflow entry: `title` (visible label), `href` (navigation URL, **sanitized via `sanitizeHref()`**), `linkIsActive` (highlights the current item), and optional `children` array with the same structure.
+- **MenuItem** — Each overflow entry: `title` (visible label), `href` (navigation URL, **sanitized via `sanitizeHref()`**), `linkIsActive` (highlights the current item), optional `onClickHandler` (per-item click callback forwarded unchanged), and optional `children` array with the same structure.
 
 ## Props
 
@@ -14,6 +14,16 @@ As a user on a narrow viewport in an Ontario government application, I want to a
 |------|------|----------|---------|-------|
 | `menuItems` | `MenuItem[] \| string` | **Yes** | — | Navigation item definitions or JSON string |
 | `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
+
+### MenuItem shape
+
+| Field | Type | Required | Notes |
+|-------|------|----------|-------|
+| `title` | `string` | **Yes** | Visible label text |
+| `href` | `string` | **Yes** | Navigation URL; sanitized via `sanitizeHref()` |
+| `linkIsActive` | `boolean` | **Yes** | Highlights the current item; drives `aria-current="page"` |
+| `onClickHandler` | `(event: Event) => void` | No | Per-item click callback; forwarded unchanged to the upstream component |
+| `children` | `MenuItem[]` | No | Nested submenu items; `href` values sanitized recursively |
 
 ## Task List
 
@@ -28,6 +38,13 @@ As a user on a narrow viewport in an Ontario government application, I want to a
 | 5 | Marks active item with `aria-current="page"` when `linkIsActive` is true | `it("marks active item with aria-current=page")` |
 | 6 | Renders nested child items when parent submenu is open | `it("renders nested child items when submenu is open")` |
 | 7 | Defaults `language` to `'en'` when prop is omitted | `it("defaults language to en when prop is omitted")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | Forwards `menuItems[*].onClickHandler` to the upstream component unchanged; handler is invoked when the item is clicked | `it("forwards onClickHandler and invokes it on item click")` |
+| 2 | `onClickHandler` absence does not cause errors — item renders and is clickable without a handler | `it("renders menu item without onClickHandler without error")` |
 
 ### Security
 
@@ -62,4 +79,4 @@ As a user on a narrow viewport in an Ontario government application, I want to a
 ## Spec Conformance
 
 - **SEC-2**: `menuItems[*].href` and all nested child `href` values are URL props that must be sanitized via `sanitizeHref()`. The wrapper parses any JSON string, sanitizes all `href` values recursively, then re-serializes before forwarding to the upstream component.
-- **WRAP-1**: All non-URL props forwarded unchanged.
+- **WRAP-1**: All non-URL props forwarded unchanged, including `menuItems[*].onClickHandler` function references.

@@ -6,20 +6,20 @@ As a user at the bottom of an Ontario government page, I want to see a consisten
 
 ## Domain Subcomponents
 
-- **OntarioFooterType** — `default` (single row of links) or `expanded` (two- or three-column layout with additional content).
-- **FooterLinks** — Required legal links: `accessibilityLink`, `privacyLink`, `contactLink`, `termsOfUseLink`, `printerLink`. Each is a URL string sanitized via `sanitizeHref()`.
-- **FooterSocialLinksProps** — Optional social media links: `facebook`, `twitter`, `instagram`, `youtube`. Each URL is sanitized.
+- **OntarioFooterType** — `default` (single row of links), `twoColumn` (two-column expanded layout), or `threeColumn` (three-column expanded layout).
+- **FooterLinks** — Required legal links: `accessibilityLink`, `privacyLink`, `contactLink`, `printerLink`. Each entry has an optional `text` field and a required `href` URL string sanitized via `sanitizeHref()`. Note: `termsOfUseLink` is not exercised by the upstream spec.
+- **FooterSocialLinksProps** — Optional social media links: `facebook`, `twitter`, `instagram`, `youtube`. Each value is a URL string sanitized via `sanitizeHref()`. In `twoColumn` and `threeColumn` layouts, social links render inside the last column, not as a standalone section.
 - **TwoColumnOptions / ThreeColumnOptions** — Rich column content for expanded footers; any link `href` values within columns are sanitized.
 
 ## Props
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `type` | `'default' \| 'expanded'` | No | `'default'` | Footer layout style |
-| `footerLinks` | `FooterLinks \| string` | No | — | Legal links; **all URL values sanitized** |
+| `type` | `'default' \| 'twoColumn' \| 'threeColumn'` | No | `'default'` | Footer layout style. `twoColumn` and `threeColumn` both render the expanded layout; `expanded` is **not** a valid value. |
+| `footerLinks` | `FooterLinks \| string` | No | — | Legal links; **all `href` values sanitized**. Each entry shape: `{ text?: string; href: string }` |
 | `socialLinks` | `FooterSocialLinksProps \| string` | No | — | Social media links; **all URL values sanitized** |
-| `twoColumnOptions` | `TwoColumnOptions \| string` | No | — | Two-column expanded content |
-| `threeColumnOptions` | `ThreeColumnOptions \| string` | No | — | Three-column expanded content |
+| `twoColumnOptions` | `TwoColumnOptions \| string` | No | — | Two-column expanded content; only used when `type="twoColumn"` |
+| `threeColumnOptions` | `ThreeColumnOptions \| string` | No | — | Three-column expanded content; only used when `type="threeColumn"` |
 | `language` | `'en' \| 'fr'` | No | `'en'` | UI translation language |
 | `assetBasePath` | `string` | No | — | Base path for design system assets |
 | `topMargin` | `boolean` | No | `true` | Adds 5rem top margin when true |
@@ -35,16 +35,19 @@ As a user at the bottom of an Ontario government page, I want to see a consisten
 | 3 | Passes `language` prop through | `it("passes language prop through")` |
 | 4 | Passes `topMargin` prop through | `it("passes topMargin prop through")` |
 | 5 | Passes `assetBasePath` prop through | `it("passes assetBasePath prop through")` |
-| 6 | Renders with `type="expanded"` without crashing | `it("renders expanded type without crashing")` |
-| 7 | Renders `footerLinks` content when provided | `it("renders footerLinks content")` |
-| 8 | Renders `socialLinks` content when provided | `it("renders socialLinks content")` |
-| 9 | Renders `twoColumnOptions` content in expanded layout | `it("renders twoColumnOptions content in expanded layout")` |
-| 10 | Renders `threeColumnOptions` content in expanded layout | `it("renders threeColumnOptions content in expanded layout")` |
-| 11 | Does not render social links section when `socialLinks` is omitted | `it("omits social links section when socialLinks not provided")` |
-| 12 | Renders French UI labels when `language="fr"` | `it("renders French labels when language is fr")` |
-| 13 | Renders English UI labels when `language="en"` (default) | `it("renders English labels when language is en")` |
-| 14 | Applies top-margin style when `topMargin=true` (default) | `it("applies top margin when topMargin is true")` |
-| 15 | Does not apply top-margin style when `topMargin=false` | `it("does not apply top margin when topMargin is false")` |
+| 6 | Renders with `type="twoColumn"` without crashing | `it("renders twoColumn type without crashing")` |
+| 7 | Renders with `type="threeColumn"` without crashing | `it("renders threeColumn type without crashing")` |
+| 8 | Renders `footerLinks` content when provided | `it("renders footerLinks content")` |
+| 9 | Renders `socialLinks` content when provided | `it("renders socialLinks content")` |
+| 10 | Renders `twoColumnOptions` content in twoColumn layout | `it("renders twoColumnOptions content in twoColumn layout")` |
+| 11 | Renders `threeColumnOptions` content in threeColumn layout | `it("renders threeColumnOptions content in threeColumn layout")` |
+| 12 | Does not render social links section when `socialLinks` is omitted | `it("omits social links section when socialLinks not provided")` |
+| 13 | Renders French UI labels when `language="fr"` | `it("renders French labels when language is fr")` |
+| 14 | Renders English UI labels when `language="en"` (default) | `it("renders English labels when language is en")` |
+| 15 | Applies top-margin style when `topMargin=true` (default) | `it("applies top margin when topMargin is true")` |
+| 16 | Does not apply top-margin style when `topMargin=false` | `it("does not apply top margin when topMargin is false")` |
+| 17 | Social links render inside the last column in `twoColumn` layout | `it("social links render inside last column in twoColumn layout")` |
+| 18 | Social links render inside the last column in `threeColumn` layout | `it("social links render inside last column in threeColumn layout")` |
 
 ### Props
 
@@ -55,6 +58,10 @@ As a user at the bottom of an Ontario government page, I want to see a consisten
 | 3 | Defaults `topMargin` to `true` when prop is omitted | `it("defaults topMargin to true when omitted")` |
 | 4 | Accepts `twoColumnOptions` as a JSON string | `it("accepts twoColumnOptions as JSON string")` |
 | 5 | Accepts `threeColumnOptions` as a JSON string | `it("accepts threeColumnOptions as JSON string")` |
+| 6 | Forwards `type="twoColumn"` unchanged (not rewritten to `"expanded"`) | `it("forwards twoColumn type value unchanged")` |
+| 7 | Forwards `type="threeColumn"` unchanged (not rewritten to `"expanded"`) | `it("forwards threeColumn type value unchanged")` |
+| 8 | Accepts `footerLinks` entries with an optional `text` field alongside `href` | `it("accepts footerLinks entry with text and href")` |
+| 9 | Accepts `footerLinks` entries with `href` only (no `text`) | `it("accepts footerLinks entry with href only")` |
 
 ### Security
 
@@ -73,13 +80,15 @@ As a user at the bottom of an Ontario government page, I want to see a consisten
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
-| 2 | No axe violations in expanded state with two-column options | `it("has no axe violations in expanded two-column layout")` |
-| 3 | No axe violations when social links are present | `it("has no axe violations with social links")` |
-| 4 | Each rendered footer link has a non-empty `href` attribute | `it("footer links have non-empty href attributes")` |
-| 5 | Each rendered footer link `href` is a valid absolute URL (starts with `https://`) after sanitization | `it("footer links have valid https href after sanitization")` |
-| 6 | Social media links have descriptive accessible labels (aria-label or visible text) | `it("social media links have accessible labels")` |
+| 2 | No axe violations in twoColumn expanded state | `it("has no axe violations in twoColumn layout")` |
+| 3 | No axe violations in threeColumn expanded state | `it("has no axe violations in threeColumn layout")` |
+| 4 | No axe violations when social links are present | `it("has no axe violations with social links")` |
+| 5 | Each rendered footer link has a non-empty `href` attribute | `it("footer links have non-empty href attributes")` |
+| 6 | Each rendered footer link `href` is a valid absolute URL (starts with `https://`) after sanitization | `it("footer links have valid https href after sanitization")` |
+| 7 | Social media links have descriptive accessible labels (aria-label or visible text) | `it("social media links have accessible labels")` |
 
 ## Spec Conformance
 
 - **SEC-1**: All URL-valued properties within `footerLinks`, `socialLinks`, `twoColumnOptions`, and `threeColumnOptions` are sanitized before forwarding. When props are passed as JSON strings, the wrapper parses, sanitizes, and re-serializes — preserving the upstream component's JSON-string input contract.
 - **WRAP-1**: Non-URL props (`type`, `language`, `topMargin`, `assetBasePath`) are forwarded unchanged.
+- **TYPE-1**: The `type` prop accepts `"default"`, `"twoColumn"`, and `"threeColumn"`. The string `"expanded"` is the upstream component's internal CSS class name and is **not** a valid `type` value — the wrapper must not map or coerce `"twoColumn"`/`"threeColumn"` to `"expanded"`.

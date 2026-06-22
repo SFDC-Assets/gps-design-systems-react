@@ -16,9 +16,9 @@ As a user reading an Ontario government page, I want to see supplementary inform
 |------|------|----------|---------|-------|
 | `headingContent` | `string` | No | — | Heading text or HTML; **HTML mode sanitized via `safeHtml()`** |
 | `headingContentType` | `'string' \| 'html'` | No | `'string'` | Whether heading is plain text or HTML |
-| `headingType` | `'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | No | — | Heading element level |
-| `content` | `string` | No | — | Body text; automatically wrapped in `<p>` by upstream component |
-| `highlightColour` | `string` | No | `'teal'` | Left-border accent colour |
+| `headingType` | `'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` | No | `'h2'` | Heading element level; upstream defaults to `h2` when omitted |
+| `content` | `string` | No | — | Body text passed as prop attribute; automatically wrapped in `<p>` by upstream component |
+| `highlightColour` | `'teal' \| 'blue' \| 'gold' \| 'purple' \| string` | No | `'teal'` | Left-border accent colour; upstream confirms `gold` and `purple` are valid values |
 
 ## Task List
 
@@ -34,6 +34,7 @@ As a user reading an Ontario government page, I want to see supplementary inform
 | 6 | Renders the correct heading element tag for each `headingType` value | `it("renders the correct heading element for headingType")` |
 | 7 | Renders `content` text visibly in the body area | `it("renders content text in the body area")` |
 | 8 | Omits the heading element when `headingContent` is not provided | `it("omits heading element when headingContent is absent")` |
+| 9 | Renders slotted children alongside the `content` prop | `it("renders slotted children in the body area")` |
 
 ### Props
 
@@ -41,6 +42,8 @@ As a user reading an Ontario government page, I want to see supplementary inform
 |---|------|---------|
 | 1 | Defaults `highlightColour` to `'teal'` when the prop is omitted | `it("defaults highlightColour to teal")` |
 | 2 | Defaults `headingContentType` to `'string'` when the prop is omitted | `it("defaults headingContentType to string")` |
+| 3 | Defaults `headingType` to `'h2'` when the prop is omitted | `it("defaults headingType to h2")` |
+| 4 | Forwards all five props (`headingType`, `headingContentType`, `headingContent`, `highlightColour`, `content`) to the web component | `it("forwards all props to the web component")` |
 
 ### Security
 
@@ -64,3 +67,5 @@ As a user reading an Ontario government page, I want to see supplementary inform
 
 - **SEC-1**: Mirrors the `OntarioCallout` sanitization pattern — `safeHtml()` applied only when `headingContentType === 'html'`. Explicit plain-text mode skips sanitization.
 - **WRAP-1**: `content`, `highlightColour`, `headingType` forwarded unchanged.
+- **DEFAULT-1**: Upstream confirms `headingType` defaults to `'h2'` when omitted (not `undefined`). Props table updated accordingly.
+- **SLOT-1**: Body content can be provided via the `content` prop attribute **or** as slotted children; both are forwarded to the upstream component. The `content` prop wraps its value in `<p>`; slot children are rendered as-is.

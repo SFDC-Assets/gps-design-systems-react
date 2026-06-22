@@ -8,8 +8,9 @@ As a user visiting an Ontario government page, I want to switch the interface la
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `url` | `string` | **Yes** | — | URL for the alternate language version; **sanitized via `sanitizeHref()`** |
-| `language` | `'en' \| 'fr'` | **Yes** | — | Current active language; determines the toggle label |
+| `url` | `string` | No | `'#'` | URL for the alternate language version; **sanitized via `sanitizeHref()`**; defaults to `#` when omitted |
+| `language` | `'en' \| 'fr'` | No | `'en'` | Current active language; determines the toggle label and aria-label text; defaults to `'en'` when omitted |
+| `size` | `'default' \| 'small'` | No | `'default'` | Controls the toggle rendering variant; `'default'` renders `<abbr>` + `<span>` structure; `'small'` renders a single `<span>` |
 
 ## Task List
 
@@ -25,6 +26,7 @@ As a user visiting an Ontario government page, I want to switch the interface la
 | 6 | When `url` is omitted, anchor `href` falls back to `#` | `it("anchor href falls back to # when url is omitted")` |
 | 7 | `size='default'` (default) renders `<abbr>` and `<span>` structure inside the anchor | `it("renders abbr and span structure for default size")` |
 | 8 | `size='small'` renders a single `<span>` inside the anchor | `it("renders single span for small size")` |
+| 9 | When no `size` prop is provided, the `size` prop value resolves to `'default'` | `it("size prop defaults to default when omitted")` |
 
 ### Security
 
@@ -52,8 +54,11 @@ As a user visiting an Ontario government page, I want to switch the interface la
 | 2 | Anchor has `lang` attribute set to the opposite language code | `it("anchor has lang attribute for opposite language")` |
 | 3 | Anchor has `hreflang` attribute set to the opposite language code | `it("anchor has hreflang attribute for opposite language")` |
 | 4 | Anchor has an `aria-label` describing the target language action | `it("anchor has aria-label")` |
+| 5 | When `language='en'`, `aria-label` is the French-language instruction ("Cliquez pour changer la langue en français") | `it("aria-label is French instruction when language is en")` |
+| 6 | When `language='fr'`, `aria-label` is the English-language instruction ("Click to switch the language to English") | `it("aria-label is English instruction when language is fr")` |
 
 ## Spec Conformance
 
 - **SEC-2**: `url` is a navigation href and must be sanitized via `sanitizeHref()` before forwarding to the upstream component.
 - **WRAP-1**: `language` forwarded unchanged.
+- **WRAP-2**: `size` forwarded unchanged; defaults to `'default'` when omitted.

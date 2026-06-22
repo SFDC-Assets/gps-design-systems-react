@@ -12,7 +12,7 @@ As a user on an Ontario government site, I want to be immediately alerted to a c
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `content` | `string \| HTMLElement` | No | — | Alert body; **string content sanitized via `safeHtml()`** |
+| `content` | `string \| HTMLElement` | No | — | Alert body; **string content sanitized via `safeHtml()`**; **overrides any inner element text/children when set** |
 
 ## Task List
 
@@ -26,6 +26,7 @@ As a user on an Ontario government site, I want to be immediately alerted to a c
 | 4 | Rendered content text is visible in the document | `it("rendered content text is visible in the document")` |
 | 5 | Does not crash when `content` is `undefined` | `it("does not crash when content is undefined")` |
 | 6 | Does not crash when `content` is `null` | `it("does not crash when content is null")` |
+| 7 | `content` prop forwarded value overrides any inner children/slot text passed alongside it | `it("content prop overrides inner children text")` |
 
 ### Security
 
@@ -51,3 +52,4 @@ As a user on an Ontario government site, I want to be immediately alerted to a c
 
 - **SEC-1**: String `content` is sanitized by our wrapper via `safeHtml()` before forwarding. `HTMLElement` instances are passed through unchanged — the caller who created the DOM node is responsible for its safety.
 - **WRAP-1**: The component has a single prop; the only logic in the wrapper is the `typeof content === 'string'` guard before sanitization.
+- **PROP-OVERRIDE-1**: When the `content` prop is set alongside inner children/slot text, the `content` prop value is forwarded to the web component and takes precedence. Our wrapper forwards only the sanitized `content` prop value; it does not manage child slot content.

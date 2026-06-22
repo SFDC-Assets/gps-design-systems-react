@@ -8,7 +8,7 @@ As a user filling out an Ontario government form, I want to see brief instructio
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `hint` | `string` | **Yes** | — | Hint text to display |
+| `hint` | `string` | **Yes** | — | Hint text to display; rendered as text content, not HTML |
 | `elementId` | `string` | No | — | Sets `id` on the element for label association |
 
 ## Task List
@@ -30,6 +30,12 @@ As a user filling out an Ontario government form, I want to see brief instructio
 |---|------|---------|
 | 1 | `hint` prop with only whitespace renders no meaningful text | `it("renders no meaningful text when hint is whitespace only")` |
 
+### Security
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `hint` containing HTML markup is forwarded as a plain string and not interpreted as HTML (no sanitization needed; upstream renders it as text content) | `it("forwards hint containing markup as plain text")` |
+
 ### Accessibility
 
 | # | Task | Test(s) |
@@ -39,4 +45,4 @@ As a user filling out an Ontario government form, I want to see brief instructio
 
 ## Spec Conformance
 
-- **WRAP-1**: Pass-through wrapper. `hint` is plain text — no sanitization required.
+- **WRAP-1**: Pass-through wrapper. `hint` is plain text rendered as text content by the upstream component — no sanitization required on the React wrapper side.

@@ -8,7 +8,7 @@ As a user browsing a listing of Ontario government content, I want multiple card
 
 | Prop | Type | Required | Default | Notes |
 |------|------|----------|---------|-------|
-| `cardsPerRow` | `1 \| 2 \| 3` | **Yes** | `3` | Number of cards per grid row |
+| `cardsPerRow` | `1 \| 2 \| 3` | No | `3` | Number of cards per grid row; component renders successfully with no props and defaults to `3` |
 
 ## Slots / Children
 
@@ -24,6 +24,7 @@ Accepts `OntarioCard` components as children (slot-based). The wrapper passes ch
 | 2 | Passes `cardsPerRow` prop through | `it("passes cardsPerRow prop through")` |
 | 3 | Renders children passed into the component | `it("renders children")` |
 | 4 | Renders the correct number of child cards | `it("renders the correct number of child cards")` |
+| 5 | Renders with no props (omitting `cardsPerRow`) without crashing, applying default of `3` | `it("renders with no props using default cardsPerRow of 3")` |
 
 ### Props
 
@@ -41,3 +42,4 @@ Accepts `OntarioCard` components as children (slot-based). The wrapper passes ch
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required. Child sanitization is the responsibility of each individual `OntarioCard`.
+- **DEFAULT-1**: `cardsPerRow` is optional. The upstream component renders correctly with no props and defaults to `3`. The Props table `Required` column has been corrected from `Yes` to `No`.
