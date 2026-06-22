@@ -22,6 +22,16 @@ As a user reading an Ontario government page, I want quoted text from an externa
 | 2 | Passes `quote` prop through | `it("passes quote prop through")` |
 | 3 | Passes `attribution` prop through | `it("passes attribution prop through")` |
 | 4 | Passes `byline` prop through | `it("passes byline prop through")` |
+| 5 | Renders a `<blockquote>` root element | `it("renders a blockquote root element")` |
+| 6 | Does not render attribution element when `attribution` is omitted | `it("renders without attribution element when attribution is omitted")` |
+| 7 | Does not render byline element when `byline` is omitted | `it("renders without byline element when byline is omitted")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | Passes `data-testid` through to the root element | `it("passes data-testid through to the root element")` |
+| 2 | Merges consumer `className` onto the root element alongside the base class | `it("merges consumer className onto the root element")` |
 
 ### Accessibility
 

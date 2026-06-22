@@ -45,6 +45,20 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 | 5 | Passes `errorMessage` through | `it("passes errorMessage prop through")` |
 | 6 | Passes `rows` through | `it("passes rows prop through")` |
 | 7 | Passes `maxlength` through | `it("passes maxlength prop through")` |
+| 8 | Renders controlled `value` in the native textarea | `it("renders controlled value in the native textarea")` |
+| 9 | Caption label is linked to the textarea via `htmlFor`/`id` | `it("links caption label to textarea via htmlFor and id")` |
+| 10 | `rows` defaults to `5` when not specified | `it("rows prop defaults to 5 when not specified")` |
+| 11 | `cols` prop passes through to the native textarea | `it("passes cols prop through")` |
+| 12 | `disabled` prop renders the textarea as disabled | `it("disabled prop makes the native textarea disabled")` |
+| 13 | `errorMessage` causes an alert region to appear in the DOM | `it("errorMessage renders an alert region")` |
+| 14 | `hintText` renders hint text below the label | `it("renders hintText below the label")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `hintText` sets `aria-describedby` on the textarea pointing to the hint element | `it("hintText sets aria-describedby on the textarea")` |
+| 2 | `disabled` is `false` by default (textarea is not disabled when prop omitted) | `it("textarea is not disabled by default")` |
 
 ### Events
 
@@ -52,6 +66,14 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 |---|------|---------|
 | 1 | Passes `customOnChange` handler through | `it("passes customOnChange handler through")` |
 | 2 | Passes `inputValidator` through | `it("passes inputValidator prop through")` |
+| 3 | `customOnChange` is called with the new string value when user types | `it("customOnChange is called with new value on input")` |
+| 4 | `customOnBlur` is called once when the textarea loses focus | `it("customOnBlur is called once on blur")` |
+| 5 | Blurring a required empty textarea triggers error display | `it("blurring required empty textarea shows error")` |
+
+### Security
+
+| # | Task | Test(s) |
+|---|------|---------|
 
 ### Accessibility
 
@@ -59,6 +81,11 @@ As a user filling out an Ontario government form, I want a multi-line text area 
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when `required` is true | `it("has no axe violations when required")` |
+| 3 | Sets `aria-invalid="true"` on the textarea when `errorMessage` is present | `it("sets aria-invalid=true when errorMessage is present")` |
+| 4 | Sets `aria-required="true"` on the textarea when `required` is `true` | `it("[SC-3.3.2] sets aria-required=true when required=true")` |
+| 5 | Does not set `aria-required` when `required` is `false` or omitted | `it("[SC-3.3.2] does not set aria-required when required is false")` |
+| 6 | Does not render an empty `<label>` element when caption is omitted | `it("[A11Y] does not render empty label when caption is omitted")` |
+| 7 | No axe violations when `errorMessage` is present | `it("has no axe violations when errorMessage is set")` |
 
 ## Spec Conformance
 

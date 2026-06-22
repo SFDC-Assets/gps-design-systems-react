@@ -41,6 +41,20 @@ As a user browsing an Ontario government service or content listing, I want to s
 | 4 | Passes `layoutDirection` through | `it("passes layoutDirection through")` |
 | 5 | Passes `headerColour` through | `it("passes headerColour through")` |
 | 6 | Passes `ariaLabelText` through | `it("passes ariaLabelText through")` |
+| 7 | Renders `label` as a link (`<a>`) when `cardLink` is provided | `it("renders label as a link when cardLink is provided")` |
+| 8 | Renders `label` as plain text (not wrapped in `<a>`) when no `cardLink` | `it("renders label as plain text when no cardLink")` |
+| 9 | Renders image element with correct `src` and `alt` when `image` and `imageAltText` are provided | `it("renders image with correct src and alt")` |
+| 10 | Omits image element when `image` prop is not provided | `it("omits image when image prop is absent")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `headingLevel` defaults to `'h2'` when not provided | `it("headingLevel defaults to h2")` |
+| 2 | `layoutDirection` defaults to `'vertical'` when not provided | `it("layoutDirection defaults to vertical")` |
+| 3 | `horizontalImagePositionType` defaults to `'left'` when not provided | `it("horizontalImagePositionType defaults to left")` |
+| 4 | `horizontalImageSizeType` defaults to `'one-third'` when not provided | `it("horizontalImageSizeType defaults to one-third")` |
+| 5 | `imageAltText` defaults to empty string when not provided | `it("imageAltText defaults to empty string")` |
 
 ### Security
 
@@ -59,6 +73,7 @@ As a user browsing an Ontario government service or content listing, I want to s
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations with image and link | `it("has no axe violations with image and link")` |
+| 3 | `ariaLabelText` is applied as `aria-label` on the card element when provided | `it("applies ariaLabelText as aria-label")` |
 
 ## Spec Conformance
 

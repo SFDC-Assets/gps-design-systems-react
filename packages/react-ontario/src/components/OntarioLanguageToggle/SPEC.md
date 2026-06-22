@@ -19,6 +19,12 @@ As a user visiting an Ontario government page, I want to switch the interface la
 |---|------|---------|
 | 1 | Renders without crashing with required props | `it("renders without crashing")` |
 | 2 | Passes `language` through | `it("passes language prop through")` |
+| 3 | When `language='en'`, toggle anchor label text is "Français" | `it("shows Français label when language is en")` |
+| 4 | When `language='fr'`, toggle anchor label text is "English" | `it("shows English label when language is fr")` |
+| 5 | Anchor `href` equals the sanitized `url` value | `it("anchor href equals sanitized url")` |
+| 6 | When `url` is omitted, anchor `href` falls back to `#` | `it("anchor href falls back to # when url is omitted")` |
+| 7 | `size='default'` (default) renders `<abbr>` and `<span>` structure inside the anchor | `it("renders abbr and span structure for default size")` |
+| 8 | `size='small'` renders a single `<span>` inside the anchor | `it("renders single span for small size")` |
 
 ### Security
 
@@ -28,12 +34,24 @@ As a user visiting an Ontario government page, I want to switch the interface la
 | 2 | Sanitizes `url` — blocks `data:` | `it("sanitizes url — blocks data:")` |
 | 3 | Allows `https:` URL unchanged | `it("allows https url unchanged")` |
 | 4 | Allows relative URL unchanged | `it("allows relative url unchanged")` |
+| 5 | Blocked `javascript:` URL causes anchor `href` to be `#` | `it("blocked javascript: url sets href to #")` |
+| 6 | Blocked `data:` URL causes anchor `href` to be `#` | `it("blocked data: url sets href to #")` |
+
+### Events
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `customLanguageToggle` callback is called when the toggle link is clicked | `it("calls customLanguageToggle when clicked")` |
+| 2 | Does not throw when `customLanguageToggle` is not provided and the link is clicked | `it("does not throw when customLanguageToggle is omitted")` |
 
 ### Accessibility
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | Anchor has `lang` attribute set to the opposite language code | `it("anchor has lang attribute for opposite language")` |
+| 3 | Anchor has `hreflang` attribute set to the opposite language code | `it("anchor has hreflang attribute for opposite language")` |
+| 4 | Anchor has an `aria-label` describing the target language action | `it("anchor has aria-label")` |
 
 ## Spec Conformance
 

@@ -36,6 +36,10 @@ As a user visiting an Ontario government site, I want to see a consistent header
 | 2 | Passes `type` prop through | `it("passes type prop through")` |
 | 3 | Passes `language` prop through | `it("passes language prop through")` |
 | 4 | Passes `assetBasePath` prop through | `it("passes assetBasePath prop through")` |
+| 5 | Renders `applicationHeaderInfo.title` as a link with the correct href | `it("renders application title as a link with correct href")` |
+| 6 | Renders mobile menu button in the DOM | `it("renders the mobile menu button")` |
+| 7 | Renders `menuItems` as navigation links | `it("renders menuItems as navigation links")` |
+| 8 | Passes `disableDynamicMenu` prop through | `it("passes disableDynamicMenu prop through")` |
 
 ### Security
 
@@ -48,6 +52,9 @@ As a user visiting an Ontario government site, I want to see a consistent header
 | 5 | Sanitizes `href` on each item in `signInMenuItems` | `it("sanitizes signInMenuItems href values")` |
 | 6 | Allows `https:` URLs unchanged in all link props | `it("allows https URLs in header links")` |
 | 7 | Accepts `applicationHeaderInfo` as a JSON string (parses before sanitizing) | `it("accepts applicationHeaderInfo as JSON string")` |
+| 8 | Blocks `data:` URLs in `applicationHeaderInfo.href` | `it("sanitizes applicationHeaderInfo.href — blocks data: URLs")` |
+| 9 | Blocks `data:` URLs in `languageToggleOptions` links | `it("sanitizes languageToggleOptions — blocks data: URLs")` |
+| 10 | Blocks `data:` URLs in `menuItems` href values | `it("sanitizes menuItems href — blocks data: URLs")` |
 
 ### Events
 
@@ -61,6 +68,11 @@ As a user visiting an Ontario government site, I want to see a consistent header
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | Mobile menu button starts with `aria-expanded="false"` | `it("mobile menu button starts with aria-expanded=false")` |
+| 3 | Clicking mobile menu button sets `aria-expanded="true"` | `it("clicking mobile menu button sets aria-expanded=true")` |
+| 4 | Closing the mobile nav resets `aria-expanded` back to `"false"` | `it("closing mobile nav resets aria-expanded to false")` |
+| 5 | Application title link has a non-empty accessible name | `it("application title link has a non-empty accessible name")` |
+| 6 | Language toggle link has an accessible name in both `en` and `fr` modes | `it("language toggle link has accessible name in en and fr modes")` |
 
 ## Spec Conformance
 

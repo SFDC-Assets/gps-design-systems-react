@@ -38,6 +38,11 @@ As a user on an Ontario government page, I want to expand and collapse sections 
 | 3 | Passes `language` prop through | `it("passes language prop through")` |
 | 4 | Passes `accordionData` array with string-type items through unchanged | `it("passes string-type accordionData through")` |
 | 5 | Passes `expandCollapseButton` prop through | `it("passes expandCollapseButton prop through")` |
+| 6 | Renders all item `label` values in the DOM | `it("renders all item labels")` |
+| 7 | Items without `isOpen` set default to collapsed (panel hidden) | `it("all panels start collapsed by default")` |
+| 8 | An item with `isOpen: true` starts expanded (panel visible) | `it("item with isOpen true starts expanded")` |
+| 9 | Clicking a collapsed header button expands its panel | `it("clicking a button opens its panel")` |
+| 10 | Clicking an expanded header button collapses its panel | `it("clicking an open button closes its panel")` |
 
 ### Security
 
@@ -54,6 +59,8 @@ As a user on an Ontario government page, I want to expand and collapse sections 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | Passes `onAccordionChange` event handler through | `it("passes onAccordionChange handler through")` |
+| 2 | `onAccordionChange` is called when a panel is opened | `it("fires onAccordionChange when opening a panel")` |
+| 3 | `onAccordionChange` is called when a panel is closed | `it("fires onAccordionChange when closing a panel")` |
 
 ### Accessibility
 
@@ -61,6 +68,14 @@ As a user on an Ontario government page, I want to expand and collapse sections 
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations with accordion items provided | `it("has no axe violations with accordion data")` |
+| 3 | Header button has `aria-expanded="true"` when its panel is open | `it("button has aria-expanded true when panel is open")` |
+| 4 | Header button has `aria-expanded="false"` when its panel is collapsed | `it("button has aria-expanded false when panel is collapsed")` |
+| 5 | ArrowDown moves focus to the next header button | `it("ArrowDown moves focus to the next button")` |
+| 6 | ArrowDown wraps focus from the last button to the first | `it("ArrowDown wraps from last to first button")` |
+| 7 | ArrowUp moves focus to the previous header button | `it("ArrowUp moves focus to the previous button")` |
+| 8 | ArrowUp wraps focus from the first button to the last | `it("ArrowUp wraps from first to last button")` |
+| 9 | Home key moves focus to the first header button | `it("Home key moves focus to the first button")` |
+| 10 | End key moves focus to the last header button | `it("End key moves focus to the last button")` |
 
 ## Spec Conformance
 

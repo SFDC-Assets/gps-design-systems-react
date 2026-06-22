@@ -31,6 +31,9 @@ As a user reading an Ontario government page, I want important supplementary inf
 | 3 | Passes `content` prop through | `it("passes content prop through")` |
 | 4 | Passes `headingType` prop through | `it("passes headingType prop through")` |
 | 5 | Passes `highlightColour` prop through | `it("passes highlightColour prop through")` |
+| 6 | `headingContent` text is visible in the rendered output | `it("renders headingContent text visibly in the DOM")` |
+| 7 | `content` text is visible in the rendered output | `it("renders content text visibly in the DOM")` |
+| 8 | The correct heading element level (`headingType`) appears in the DOM | `it("renders the specified headingType element in the DOM")` |
 
 ### Props / Variants
 
@@ -39,6 +42,8 @@ As a user reading an Ontario government page, I want important supplementary inf
 | 1 | Passes `headingContentType='string'` through unchanged | `it("passes string headingContentType through")` |
 | 2 | Sanitizes `headingContent` when `headingContentType='html'` | `it("sanitizes headingContent when type is html")` |
 | 3 | Passes `headingContentType='html'` through after sanitization | `it("passes html headingContentType through after sanitization")` |
+| 4 | `highlightColour` defaults to `'teal'` when not provided | `it("defaults highlightColour to teal when omitted")` |
+| 5 | `headingContentType` defaults to `'string'` when not provided | `it("defaults headingContentType to string when omitted")` |
 
 ### Security
 
@@ -54,6 +59,7 @@ As a user reading an Ontario government page, I want important supplementary inf
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when `headingContentType='html'` | `it("has no axe violations in html heading mode")` |
+| 3 | No axe violations when `headingType` and `content` are both provided | `it("has no axe violations with headingType and content")` |
 
 ## Spec Conformance
 

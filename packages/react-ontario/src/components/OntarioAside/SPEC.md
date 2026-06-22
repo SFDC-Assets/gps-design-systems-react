@@ -30,6 +30,17 @@ As a user reading an Ontario government page, I want to see supplementary inform
 | 2 | Passes `content` prop through | `it("passes content prop through")` |
 | 3 | Passes `headingType` prop through | `it("passes headingType prop through")` |
 | 4 | Passes `highlightColour` prop through | `it("passes highlightColour prop through")` |
+| 5 | Renders `headingContent` text visibly when provided | `it("renders headingContent text when provided")` |
+| 6 | Renders the correct heading element tag for each `headingType` value | `it("renders the correct heading element for headingType")` |
+| 7 | Renders `content` text visibly in the body area | `it("renders content text in the body area")` |
+| 8 | Omits the heading element when `headingContent` is not provided | `it("omits heading element when headingContent is absent")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | Defaults `highlightColour` to `'teal'` when the prop is omitted | `it("defaults highlightColour to teal")` |
+| 2 | Defaults `headingContentType` to `'string'` when the prop is omitted | `it("defaults headingContentType to string")` |
 
 ### Security
 
@@ -38,12 +49,16 @@ As a user reading an Ontario government page, I want to see supplementary inform
 | 1 | Does not sanitize `headingContent` when `headingContentType='string'` | `it("does not sanitize plain text headingContent")` |
 | 2 | Sanitizes `headingContent` via `safeHtml()` when `headingContentType='html'` — strips `<script>` | `it("sanitizes html headingContent")` |
 | 3 | Sanitizes `headingContent` via `safeHtml()` when `headingContentType='html'` — strips `onerror` | `it("strips event handlers from html headingContent")` |
+| 4 | HTML heading content renders as real markup (not raw tag text) after sanitization | `it("renders sanitized html headingContent as real markup")` |
+| 5 | Raw HTML tags in `headingContent` are not exposed as literal text when `headingContentType='html'` | `it("does not expose raw HTML tags as literal text in headingContent")` |
 
 ### Accessibility
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | Aside container has an accessible landmark role (`complementary` or `region`) | `it("aside container has an accessible landmark role")` |
+| 3 | Heading element is associated with the aside container for screen-reader labelling | `it("heading is accessible to screen readers as the aside label")` |
 
 ## Spec Conformance
 

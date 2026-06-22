@@ -8,7 +8,7 @@ As a user reviewing data from an Ontario government service, I want to see infor
 
 - **TableColumnOptions** — Column definition: `title` (header text), `key` (maps to row data), `type` (e.g., `'numeric'` for right-alignment).
 - **TableRowOptions** — Row data: a `data` object where each key maps to a `TableCellOptions` value. Cell values may be strings; those containing HTML are sanitized via `safeHtml()`.
-- **zebraStripes** — Row striping: `'auto'` (enabled when ≥5 rows), `'enabled'` (always on), `'disabled'` (always off).
+- **zebraStripes** — Row striping: `'auto'` (enabled when ≥5 rows), `'disabled'` (always off).
 
 ## Props
 
@@ -48,6 +48,25 @@ As a user reviewing data from an Ontario government service, I want to see infor
 | 5 | Passes `zebraStripes` prop through | `it("passes zebraStripes prop through")` |
 | 6 | Passes `tableColumns` array through | `it("passes tableColumns through")` |
 | 7 | Passes `tableData` with plain-text cells through unchanged | `it("passes plain-text tableData through")` |
+| 8 | Renders column header text in the DOM for each entry in `tableColumns` | `it("renders column header text in the DOM")` |
+| 9 | Renders cell values in the DOM for each row in `tableData` | `it("renders row cell values in the DOM")` |
+| 10 | Renders `caption` as a visible `<caption>` element inside the `<table>` | `it("renders caption as a caption element")` |
+| 11 | Renders an empty table (no rows, no error) when `tableData` is an empty array | `it("renders gracefully with empty tableData array")` |
+| 12 | Renders an empty table (no columns, no error) when `tableColumns` is an empty array | `it("renders gracefully with empty tableColumns array")` |
+| 13 | Applies zebra-stripe styling automatically when `tableData` has 5 or more rows and `zebraStripes` is `'auto'` | `it("applies zebra stripes automatically for 5+ rows")` |
+| 14 | Does not apply zebra-stripe styling when `tableData` has fewer than 5 rows and `zebraStripes` is `'auto'` | `it("does not apply zebra stripes automatically for fewer than 5 rows")` |
+| 15 | Always applies zebra-stripe styling when `zebraStripes` is `'enabled'`, regardless of row count | `it("always applies zebra stripes when zebraStripes is enabled")` |
+| 16 | Never applies zebra-stripe styling when `zebraStripes` is `'disabled'`, regardless of row count | `it("never applies zebra stripes when zebraStripes is disabled")` |
+| 17 | Applies a right-alignment class/attribute to cells in a column whose `type` is `'numeric'` | `it("right-aligns numeric column cells")` |
+| 18 | Applies a right-alignment class/attribute to the header cell of a `'numeric'` column | `it("right-aligns numeric column header cell")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `condensed` defaults to `false` when not supplied | `it("condensed defaults to false")` |
+| 2 | `fullWidth` defaults to `false` when not supplied | `it("fullWidth defaults to false")` |
+| 3 | `zebraStripes` defaults to `'auto'` when not supplied | `it("zebraStripes defaults to auto")` |
 
 ### Security
 
@@ -65,6 +84,8 @@ As a user reviewing data from an Ontario government service, I want to see infor
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when `tableColumns` and `tableData` are provided | `it("has no axe violations with data")` |
+| 3 | Each column header `<th>` element has `scope="col"` | `it("column header th elements have scope=col")` |
+| 4 | Each data cell `<td>` has a `data-label` attribute matching its column's `title` | `it("data cells have data-label matching column title")` |
 
 ## Spec Conformance
 

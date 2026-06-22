@@ -46,6 +46,11 @@ As a user filling out a government form, I want to enter text into a clearly lab
 | 3 | Passes `name` and `value` props through | `it("passes name and value props through")` |
 | 4 | Renders with `errorMessage` prop passed through | `it("passes errorMessage prop through")` |
 | 5 | Passes `hintText` prop through | `it("passes hintText prop through")` |
+| 6 | Renders controlled `value` in the native input element | `it("renders controlled value in the native input")` |
+| 7 | Renders label text and links it to the input via `htmlFor`/`id` | `it("renders label text and links it to the input via htmlFor/id")` |
+| 8 | Native input element has an `id` attribute when `elementId` is provided | `it("sets id attribute on the native input when elementId is provided")` |
+| 9 | Renders `hintText` element in the DOM when provided | `it("renders hintText element in the DOM when provided")` |
+| 10 | Does not render an empty `<label>` when `caption` prop is omitted | `it("does not render an empty label when caption is omitted")` |
 
 ### Props / Variants
 
@@ -57,6 +62,11 @@ As a user filling out a government form, I want to enter text into a clearly lab
 | 4 | Passes `language` prop through | `it("passes language prop through")` |
 | 5 | Passes `enableLiveValidation` prop through | `it("passes enableLiveValidation prop through")` |
 | 6 | Passes `inputValidator` function through | `it("passes inputValidator prop through")` |
+| 7 | `disabled` prop makes the native input disabled | `it("disabled prop makes the native input disabled")` |
+| 8 | `errorMessage` prop causes `aria-invalid="true"` on the native input | `it("errorMessage prop sets aria-invalid true on the native input")` |
+| 9 | Sets `aria-describedby` on the native input referencing the hint element when `hintText` is provided | `it("sets aria-describedby referencing the hint element when hintText is provided")` |
+| 10 | Sets `aria-required="true"` on the native input when `required` is `true` | `it("sets aria-required true on the native input when required is true")` |
+| 11 | Does not set `aria-required` on the native input when `required` is `false` | `it("does not set aria-required when required is false")` |
 
 ### Events
 
@@ -65,6 +75,9 @@ As a user filling out a government form, I want to enter text into a clearly lab
 | 1 | Passes `customOnChange` handler through | `it("passes customOnChange handler through")` |
 | 2 | Passes `customOnBlur` handler through | `it("passes customOnBlur handler through")` |
 | 3 | Passes `customOnFocus` handler through | `it("passes customOnFocus handler through")` |
+| 4 | `customOnChange` is called with the new value when the user types | `it("customOnChange is called with the new value when the user types")` |
+| 5 | `customOnBlur` is called exactly once when the input loses focus | `it("customOnBlur is called once when the input loses focus")` |
+| 6 | Blurring a `required` empty input shows an error message | `it("blurring a required empty input shows an error message")` |
 
 ### Accessibility
 
@@ -72,6 +85,12 @@ As a user filling out a government form, I want to enter text into a clearly lab
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when `required` is true | `it("has no axe violations when required")` |
+| 3 | `aria-invalid="true"` is present on the native input when `errorMessage` is set | `it("aria-invalid is true when errorMessage is set")` |
+| 4 | `aria-invalid` is absent or `false` when no error | `it("aria-invalid is absent when no error")` |
+| 5 | `aria-required="true"` is set on the native input when `required=true` | `it("[SC-3.3.2] sets aria-required true when required is true")` |
+| 6 | `aria-required` is not set when `required` is omitted or `false` | `it("[SC-3.3.2] does not set aria-required when required is false")` |
+| 7 | `aria-describedby` on the native input references the hint element id when `hintText` is provided | `it("aria-describedby references hint element id when hintText is provided")` |
+| 8 | Does not render an empty `<label>` element when `caption` is omitted | `it("[A11Y] does not render an empty label when caption is omitted")` |
 
 ## Spec Conformance
 

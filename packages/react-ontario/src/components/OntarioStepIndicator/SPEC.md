@@ -27,6 +27,17 @@ As a user completing a multi-step Ontario government process, I want to see whic
 | 3 | Passes `numberOfSteps` through | `it("passes numberOfSteps prop through")` |
 | 4 | Passes `heading` through | `it("passes heading prop through")` |
 | 5 | Passes `language` through | `it("passes language prop through")` |
+| 6 | Displays `currentStep` value in the heading area | `it("renders current step number in heading")` |
+| 7 | Displays `numberOfSteps` value in the heading area | `it("renders total steps count in heading")` |
+| 8 | Renders back button when `showBackButton` is `true` | `it("renders back button when showBackButton is true")` |
+| 9 | Does not render back button when `showBackButton` is `false` | `it("does not render back button when showBackButton is false")` |
+| 10 | Renders `backButtonLabel` as accessible label on back button | `it("renders backButtonLabel on back button")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `language='fr'` switches UI strings to French | `it("switches UI strings to French when language is fr")` |
 
 ### Security
 
@@ -42,6 +53,8 @@ As a user completing a multi-step Ontario government process, I want to see whic
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | Wrapper element has `role="region"` so the step indicator is a navigable landmark | `it("wrapper has role=region as a landmark")` |
+| 3 | Current step segment has `aria-current="step"` | `it("current step segment has aria-current=step")` |
 
 ## Spec Conformance
 

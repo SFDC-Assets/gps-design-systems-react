@@ -24,6 +24,12 @@ As a user reviewing answers before submitting an Ontario government form, I want
 | 1 | Renders without crashing with required `summaryListItems` | `it("renders without crashing")` |
 | 2 | Passes `language` through | `it("passes language prop through")` |
 | 3 | Accepts `summaryListItems` as a JSON string | `it("accepts summaryListItems as JSON string")` |
+| 4 | Wrapper element is present in the DOM after render | `it("renders the summary list wrapper element")` |
+| 5 | Renders all items — each row's `key` and `value` appear in the DOM | `it("renders all item key and value text")` |
+| 6 | Renders an empty array without crashing and produces no rows | `it("renders empty summaryListItems array without crashing")` |
+| 7 | An item without `actionUrl` renders without a change link | `it("renders item without actionUrl as text-only row")` |
+| 8 | When `language` is omitted, English labels are rendered by default | `it("renders English labels when language prop is absent")` |
+| 9 | When `language` is `'fr'`, French labels are rendered | `it("renders French labels when language is fr")` |
 
 ### Security
 
@@ -35,12 +41,18 @@ As a user reviewing answers before submitting an Ontario government form, I want
 | 4 | Allows relative `actionUrl` unchanged | `it("allows relative actionUrl unchanged")` |
 | 5 | Sanitizes when `summaryListItems` is provided as a JSON string | `it("sanitizes hrefs in JSON string input")` |
 | 6 | `value` (user answer) is plain text — not treated as HTML | `it("does not sanitize value field as HTML")` |
+| 7 | HTML markup in `key` is rendered as literal text, not as DOM elements | `it("renders key containing HTML tags as plain text")` |
+| 8 | HTML markup in `actionLabel` is rendered as literal text, not as DOM elements | `it("renders actionLabel containing HTML tags as plain text")` |
+| 9 | XSS payload in `value` does not inject a script element | `it("does not inject script from value XSS payload")` |
 
 ### Accessibility
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | Summary list uses `<dl>` / `<dt>` / `<dd>` semantic structure | `it("renders semantic dl dt dd structure")` |
+| 3 | Change link has accessible text from `actionLabel` | `it("change link has accessible text from actionLabel")` |
+| 4 | No axe violations when `language` is `'fr'` | `it("has no axe accessibility violations in French")` |
 
 ## Spec Conformance
 

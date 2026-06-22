@@ -40,6 +40,12 @@ As a user filling out an Ontario government form, I want to enter a date using c
 | 5 | Passes `hintText` through | `it("passes hintText prop through")` |
 | 6 | Passes `language` through | `it("passes language prop through")` |
 | 7 | Passes `dateOptions` through | `it("passes dateOptions prop through")` |
+| 8 | Renders `hintText` content in the DOM when provided | `it("renders hintText in the DOM")` |
+| 9 | Renders controlled day value in the day input field | `it("renders controlled day value in day input")` |
+| 10 | Renders controlled month value in the month input field | `it("renders controlled month value in month input")` |
+| 11 | Renders controlled year value in the year input field | `it("renders controlled year value in year input")` |
+| 12 | All three date fields (day, month, year) are present by default | `it("renders all three date fields by default")` |
+| 13 | Renders only the fields specified by `dateOptions` | `it("renders only fields specified by dateOptions")` |
 
 ### Events
 
@@ -48,6 +54,26 @@ As a user filling out an Ontario government form, I want to enter a date using c
 | 1 | Passes `customOnChange` handler through | `it("passes customOnChange handler through")` |
 | 2 | Passes `customOnBlur` handler through | `it("passes customOnBlur handler through")` |
 | 3 | Passes `dateValidator` through | `it("passes dateValidator prop through")` |
+| 4 | `customOnChange` is called when the day field value changes | `it("calls customOnChange when day field changes")` |
+| 5 | `customOnChange` is called when the month field value changes | `it("calls customOnChange when month field changes")` |
+| 6 | `customOnChange` is called when the year field value changes | `it("calls customOnChange when year field changes")` |
+| 7 | `customOnBlur` is called when a date field loses focus | `it("calls customOnBlur when a field is blurred")` |
+| 8 | `customOnFocus` is called when a date field receives focus | `it("calls customOnFocus when a field is focused")` |
+| 9 | Blur on a partially completed required date triggers validation error | `it("blur on partially completed required date shows validation error")` |
+
+### Validation
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `dateValidator` returning an error causes error message to be displayed | `it("dateValidator error causes error message to display")` |
+| 2 | `dateValidator` returning null clears any displayed error | `it("dateValidator returning null clears error message")` |
+| 3 | Providing `errorMessage` directly displays that message in the DOM | `it("errorMessage prop is rendered in the DOM")` |
+| 4 | Error alert role is present in the DOM when a validation error exists | `it("error alert role is present when validation error exists")` |
+| 5 | No error alert role present when there is no validation error | `it("no error alert role when no validation error")` |
+
+### Security
+
+_No sanitization required at the wrapper layer (see Spec Conformance)._
 
 ### Accessibility
 
@@ -55,6 +81,12 @@ As a user filling out an Ontario government form, I want to enter a date using c
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when `required` is true | `it("has no axe violations when required")` |
+| 3 | Sets `aria-required="true"` on each date field input when `required` is true | `it("sets aria-required=true on all fields when required")` |
+| 4 | Does not set `aria-required` on date field inputs when `required` is false | `it("does not set aria-required when required is false")` |
+| 5 | Sets `aria-invalid="true"` on all date field inputs when in error state | `it("sets aria-invalid=true on all fields in error state")` |
+| 6 | Does not set `aria-invalid` on date field inputs when there is no error | `it("does not set aria-invalid when no error")` |
+| 7 | Each date field input has an accessible label (day, month, year) | `it("each date field has an accessible label")` |
+| 8 | No axe violations when `errorMessage` is present | `it("has no axe violations when errorMessage is set")` |
 
 ## Spec Conformance
 

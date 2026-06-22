@@ -25,12 +25,21 @@ Accepts form control children (inputs, checkboxes, radios) rendered inside the f
 | 2 | Passes `legend` through | `it("passes legend prop through")` |
 | 3 | Passes `legendSize` through | `it("passes legendSize prop through")` |
 | 4 | Renders children inside the fieldset | `it("renders children")` |
+| 5 | Renders a `<fieldset>` element in the DOM | `it("renders a <fieldset> element")` |
+| 6 | Renders legend text inside a `<legend>` tag | `it("renders legend text inside a <legend> element")` |
+| 7 | Applies the Ontario fieldset CSS class to the `<fieldset>` element | `it("applies ontario-fieldset class to fieldset")` |
+| 8 | Applies the Ontario legend CSS class to the `<legend>` element | `it("applies ontario-fieldset__legend class to legend")` |
+| 9 | Applies the correct size modifier class to legend when `legendSize` is `'large'` | `it("applies large size class to legend when legendSize is large")` |
+| 10 | Applies the correct size modifier class to legend when `legendSize` is `'heading'` | `it("applies heading size class to legend when legendSize is heading")` |
+| 11 | Omits the `<legend>` element when `legend` prop is not provided | `it("renders without a legend when legend prop is omitted")` |
+| 12 | Renders multiple children inside the fieldset | `it("renders multiple children inside the fieldset")` |
 
 ### Accessibility
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | No axe violations when multiple form controls are children | `it("has no axe accessibility violations with multiple children")` |
 
 ## Spec Conformance
 

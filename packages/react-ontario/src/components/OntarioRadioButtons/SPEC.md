@@ -40,12 +40,35 @@ As a user filling out an Ontario government form, I want to select exactly one o
 | 5 | Passes `required` through | `it("passes required prop through")` |
 | 6 | Passes `errorMessage` through | `it("passes errorMessage prop through")` |
 | 7 | Accepts `options` as a JSON string | `it("accepts options as JSON string")` |
+| 8 | Renders a `<fieldset>` element wrapping the group | `it("renders a fieldset element")` |
+| 9 | Renders the group label inside a `<legend>` element | `it("renders legend with caption text")` |
+| 10 | Renders the correct number of radio inputs for the `options` array | `it("renders one radio input per option")` |
+| 11 | Each radio input has its `value` attribute set from the option `value` | `it("sets value attribute on each radio input")` |
+| 12 | All radio inputs share the same `name` attribute from the `name` prop | `it("all radio inputs share the group name attribute")` |
+| 13 | Each option `label` text is rendered and linked to its input via `htmlFor`/`id` | `it("renders option label text linked to input")` |
+| 14 | Option `hintText` renders as a description element adjacent to its radio | `it("renders option hintText as description element")` |
+| 15 | Group-level `hintText` renders below the legend | `it("renders group hintText below legend")` |
+| 16 | An option with `checked: true` renders its input as checked | `it("renders initially checked option as checked")` |
+| 17 | An option with `disabled: true` renders its input as disabled | `it("renders disabled option as disabled input")` |
+| 18 | `errorMessage` renders an error text element in the group | `it("renders error message element when errorMessage is set")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `language` defaults to `'en'` when not provided | `it("defaults language to en")` |
+| 2 | `required` defaults to `false` when not provided | `it("defaults required to false")` |
+| 3 | `options` provided as a valid JSON string is parsed and rendered correctly | `it("parses options JSON string")` |
 
 ### Events
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | Passes `customOnChange` handler through | `it("passes customOnChange handler through")` |
+| 2 | `customOnChange` is called when a radio option is selected | `it("calls customOnChange when option is selected")` |
+| 3 | `customOnChange` is NOT called when a disabled option is clicked | `it("does not call customOnChange for disabled option")` |
+| 4 | `customOnBlur` is called when focus leaves a radio input | `it("calls customOnBlur on blur")` |
+| 5 | `customOnFocus` is called when a radio input receives focus | `it("calls customOnFocus on focus")` |
 
 ### Accessibility
 
@@ -53,6 +76,10 @@ As a user filling out an Ontario government form, I want to select exactly one o
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when `required` is true | `it("has no axe violations when required")` |
+| 3 | No axe violations when `errorMessage` is set | `it("has no axe violations when errorMessage is set")` |
+| 4 | Group uses `fieldset`+`legend` pattern required for accessible radio groups | `it("uses fieldset and legend for accessible grouping")` |
+| 5 | Disabled option has accessible disabled state (`aria-disabled` or native `disabled`) | `it("disabled option is accessible as disabled")` |
+| 6 | No axe violations when an option is disabled | `it("has no axe violations with a disabled option")` |
 
 ## Spec Conformance
 

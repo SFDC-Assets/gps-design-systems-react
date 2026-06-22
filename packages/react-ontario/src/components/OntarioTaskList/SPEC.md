@@ -26,12 +26,30 @@ Accepts `OntarioTask` components as children (slot-based). The wrapper passes ch
 | 2 | Passes `taskListTitle` through | `it("passes taskListTitle prop through")` |
 | 3 | Passes `language` through | `it("passes language prop through")` |
 | 4 | Renders `OntarioTask` children | `it("renders OntarioTask children")` |
+| 5 | Renders the correct number of child `OntarioTask` items | `it("renders correct number of OntarioTask children")` |
+| 6 | Renders without crashing when no optional props are provided (only `taskListTitle`) | `it("renders with only required props")` |
+| 7 | Renders without crashing when zero children are provided | `it("renders with no children")` |
+| 8 | Renders task heading text for each child task | `it("renders task heading text for each child")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | Defaults `language` to `'en'` when prop is omitted | `it("defaults language to en when not provided")` |
+| 2 | Passes `language="fr"` through to the underlying web component | `it("passes fr language prop through")` |
+
+### Events
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `onTaskListStatusChange` is called when a child task status changes | `it("calls onTaskListStatusChange when task status changes")` |
 
 ### Accessibility
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | No axe violations when rendered with multiple `OntarioTask` children | `it("has no axe violations with multiple children")` |
 
 ## Spec Conformance
 

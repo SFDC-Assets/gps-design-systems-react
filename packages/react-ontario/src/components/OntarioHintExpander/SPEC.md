@@ -29,6 +29,17 @@ As a user filling out an Ontario government form, I want to expand a collapsible
 | 2 | Passes `hint` through | `it("passes hint prop through")` |
 | 3 | Passes plain text `content` through unchanged | `it("passes plain text content through")` |
 | 4 | Passes `language` through | `it("passes language prop through")` |
+| 5 | Content panel is hidden (collapsed) by default | `it("content panel is hidden by default")` |
+| 6 | Trigger button is present in the DOM | `it("renders a trigger button")` |
+| 7 | `hint` text is used as the trigger button label | `it("uses hint as the trigger button label")` |
+| 8 | `elementId` is applied to the element when provided | `it("applies elementId to the element")` |
+| 9 | Defaults `language` to `'en'` when omitted | `it("defaults language to en when not provided")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `contentType` defaults to `'string'` when omitted | `it("contentType defaults to string when not provided")` |
 
 ### Security
 
@@ -40,11 +51,23 @@ As a user filling out an Ontario government form, I want to expand a collapsible
 | 4 | Passes plain text `content` without sanitization when `contentType='string'` | `it("does not sanitize plain string content")` |
 | 5 | Allows safe HTML through (`<strong>`, `<a href="https:...">`) | `it("allows safe HTML through")` |
 
+### Events
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | Clicking the trigger expands the content panel | `it("clicking trigger expands the content panel")` |
+| 2 | Clicking an open trigger collapses the content panel | `it("clicking trigger again collapses the content panel")` |
+| 3 | Toggle callback fires with `open: true` when opening | `it("fires toggle callback with open true when opening")` |
+| 4 | Toggle callback fires with `open: false` when closing | `it("fires toggle callback with open false when closing")` |
+
 ### Accessibility
 
 | # | Task | Test(s) |
 |---|------|---------|
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
+| 2 | Trigger button has `aria-expanded="false"` when collapsed | `it("trigger has aria-expanded false when collapsed")` |
+| 3 | Trigger button has `aria-expanded="true"` after expanding | `it("trigger has aria-expanded true when expanded")` |
+| 4 | Trigger button has `aria-controls` pointing to the content panel id | `it("trigger aria-controls matches content panel id")` |
 
 ## Spec Conformance
 

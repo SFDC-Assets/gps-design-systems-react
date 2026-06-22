@@ -25,6 +25,20 @@ As a user waiting for an asynchronous operation to complete in an Ontario govern
 | 3 | Passes `type` through | `it("passes type prop through")` |
 | 4 | Passes `message` through | `it("passes message prop through")` |
 | 5 | Passes `language` through | `it("passes language prop through")` |
+| 6 | Renders nothing (or is hidden) when `isLoading=false` | `it("renders nothing when isLoading is false")` |
+| 7 | Renders the indicator when `isLoading=true` | `it("renders the indicator when isLoading is true")` |
+| 8 | Renders the `message` text in the DOM when provided | `it("renders message text content when message prop is provided")` |
+| 9 | Does not render a message element when `message` is omitted | `it("does not render message element when message prop is omitted")` |
+| 10 | Unmounting while `isLoading=true` does not throw | `it("unmounting while loading does not throw")` |
+| 11 | Unmounting while `isLoading=false` does not throw | `it("unmounting while not loading does not throw")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | `language` defaults to `'en'` when omitted | `it("language defaults to en when not provided")` |
+| 2 | `fullScreenOverlay` defaults to `false` when omitted | `it("fullScreenOverlay defaults to false when not provided")` |
+| 3 | `fullScreenOverlay=true` is ignored (or handled gracefully) when `type='inline'` | `it("fullScreenOverlay has no effect on inline type")` |
 
 ### Accessibility
 
@@ -32,6 +46,12 @@ As a user waiting for an asynchronous operation to complete in an Ontario govern
 |---|------|---------|
 | 1 | No axe violations when visible (`isLoading=true`) | `it("has no axe violations when loading")` |
 | 2 | No axe violations when hidden (`isLoading=false`) | `it("has no axe violations when not loading")` |
+| 3 | Live region or status role is present so AT announces loading state | `it("has an aria-live region or role=status when loading")` |
+| 4 | `aria-busy="true"` is set on the overlay container when `isLoading=true` | `it("sets aria-busy true on the container when loading")` |
+| 5 | `aria-busy` is absent or `false` when `isLoading=false` | `it("aria-busy is false or absent when not loading")` |
+| 6 | `aria-label` or `aria-labelledby` is present on the live region | `it("live region has an accessible label")` |
+| 7 | Page-type overlay does not steal focus from the trigger element | `it("page overlay does not move focus away from the previously focused element")` |
+| 8 | Focus is restored to the previously focused element when `isLoading` transitions from `true` to `false` (page overlay) | `it("restores focus to trigger element when loading completes for page type")` |
 
 ## Spec Conformance
 

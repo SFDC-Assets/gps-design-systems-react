@@ -23,6 +23,14 @@ Accepts `OntarioCard` components as children (slot-based). The wrapper passes ch
 | 1 | Renders without crashing with required `cardsPerRow` prop | `it("renders without crashing")` |
 | 2 | Passes `cardsPerRow` prop through | `it("passes cardsPerRow prop through")` |
 | 3 | Renders children passed into the component | `it("renders children")` |
+| 4 | Renders the correct number of child cards | `it("renders the correct number of child cards")` |
+
+### Props
+
+| # | Task | Test(s) |
+|---|------|---------|
+| 1 | Forwards `data-testid` to the root element | `it("forwards data-testid to the root element")` |
+| 2 | Forwards `aria-label` to the root element | `it("forwards aria-label to the root element")` |
 
 ### Accessibility
 
