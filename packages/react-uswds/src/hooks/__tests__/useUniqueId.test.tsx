@@ -107,16 +107,16 @@ describe('useUniqueId', () => {
   //
   // This test verifies the structural guarantee: the ID format is predictable
   // (matches the useId pattern) rather than opaque random base-36.
-  // Math.random() output: "form-k3j2m9f7a" → does NOT match /^form-r/
-  // React.useId() output: "form-r0"        → DOES match    /^form-r/
+  // Math.random() output: "form-k3j2m9f7a"  → does NOT match /^form-(?:r|_r_)/
+  // React 18 useId() output: "form-r0"       → DOES match
+  // React 19 useId() output: "form-_r_0_"    → DOES match
+  // The pattern covers both formats so the test stays valid across React versions.
 
   it('[ID-1] ID follows a deterministic useId pattern, not opaque random base-36', () => {
     const { result } = renderHook(() => useUniqueId('form'));
-    // useId() produces IDs in the form ":rN:" (colons stripped → "rN").
-    // The ordinal N increments per root instantiation.
-    // Math.random() produces long base-36 strings that never start with "r".
-    // This pattern assertion would fail if Math.random() is used.
-    expect(result.current).toMatch(/^form-r[0-9a-z]+$/);
+    // React 18 produces ":rN:" → stripped to "rN"; React 19 produces "_r_N_".
+    // Math.random() base-36 strings never start with "r" or "_r_".
+    expect(result.current).toMatch(/^form-(?:r[0-9a-z]+|_r_[0-9a-z]+_)$/);
   });
 
   it('[ID-1] a remounted component produces a different ID from its prior mount (useId counter advances)', () => {
@@ -130,9 +130,9 @@ describe('useUniqueId', () => {
     const { result: r1, unmount } = renderHook(() => useUniqueId('remount'));
     unmount();
     const { result: r2 } = renderHook(() => useUniqueId('remount'));
-    // Both IDs must follow the useId pattern, not random base-36
-    expect(r1.current).toMatch(/^remount-r[0-9a-z]+$/);
-    expect(r2.current).toMatch(/^remount-r[0-9a-z]+$/);
+    // Both IDs must follow the useId pattern (React 18 or 19 format), not random base-36
+    expect(r1.current).toMatch(/^remount-(?:r[0-9a-z]+|_r_[0-9a-z]+_)$/);
+    expect(r2.current).toMatch(/^remount-(?:r[0-9a-z]+|_r_[0-9a-z]+_)$/);
     // And they are stable within their respective mounts (re-render stability
     // is already covered by the earlier test)
   });
