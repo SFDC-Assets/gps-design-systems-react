@@ -4,7 +4,7 @@
  * All rights reserved.
  * Licensed under the Apache License, Version 2.0.
  */
-import { render, screen } from '@testing-library/react';
+import { render, screen, renderHook } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { OntarioProvider, useOntario } from '../OntarioContext';
 
@@ -124,16 +124,11 @@ describe('useOntario()', () => {
 
 describe('explicit language override pattern', () => {
   it('a consumer prop overrides the context language value', () => {
-    // This demonstrates the recommended pattern for components that accept
-    // an optional `language` prop: the prop wins over context when provided.
     render(
       <OntarioProvider language="fr">
-        {/* overrideLanguage="en" simulates a component prop taking precedence */}
         <LanguageConsumer overrideLanguage="en" />
       </OntarioProvider>,
     );
-
-    // Context says 'fr', but the explicit override wins.
     expect(screen.getByTestId('lang')).toHaveTextContent('en');
   });
 
@@ -143,7 +138,50 @@ describe('explicit language override pattern', () => {
         <LanguageConsumer />
       </OntarioProvider>,
     );
-
     expect(screen.getByTestId('lang')).toHaveTextContent('fr');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// renderHook — hook isolation tests (mirrors react-uswds context test style)
+// ---------------------------------------------------------------------------
+describe('useOntario inside a Provider (renderHook)', () => {
+  it('returns the language value passed to the Provider', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <OntarioProvider language="fr">{children}</OntarioProvider>
+    );
+    const { result } = renderHook(() => useOntario(), { wrapper });
+    expect(result.current.language).toBe('fr');
+  });
+
+  it('returns the assetsBasePath value passed to the Provider', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <OntarioProvider assetsBasePath="/static/ontario">{children}</OntarioProvider>
+    );
+    const { result } = renderHook(() => useOntario(), { wrapper });
+    expect(result.current.assetsBasePath).toBe('/static/ontario');
+  });
+
+  it('reflects both language and assetsBasePath when both are provided', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <OntarioProvider language="fr" assetsBasePath="https://cdn.example.com/ontario">
+        {children}
+      </OntarioProvider>
+    );
+    const { result } = renderHook(() => useOntario(), { wrapper });
+    expect(result.current.language).toBe('fr');
+    expect(result.current.assetsBasePath).toBe('https://cdn.example.com/ontario');
+  });
+});
+
+describe('useOntario outside a Provider (renderHook)', () => {
+  it('returns "en" for language (context default)', () => {
+    const { result } = renderHook(() => useOntario());
+    expect(result.current.language).toBe('en');
+  });
+
+  it('returns empty string for assetsBasePath (context default)', () => {
+    const { result } = renderHook(() => useOntario());
+    expect(result.current.assetsBasePath).toBe('');
   });
 });

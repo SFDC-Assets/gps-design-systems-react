@@ -39,8 +39,11 @@ const SAFE_PROTOCOLS = new Set(['https:', 'http:', 'mailto:', 'tel:']);
 export function sanitizeHref(href: string | undefined | null): string {
   if (!href) return '#';
 
-  // Strip null bytes and control characters that prefix-bypass protocol checks
-  const trimmed = href.replace(/[ -]/g, '').trim();
+  // Strip null bytes and C0 control characters that prefix-bypass protocol checks.
+  // Range \x00-\x1f covers NUL through US (C0), \x7f is DEL.
+  // NOTE: do NOT use /[ -]/ here — that character class range (space 0x20 to
+  // hyphen 0x2D) would silently strip hyphens from all URLs.
+  const trimmed = href.replace(/[\x00-\x1f\x7f]/g, '').trim();
   if (!trimmed) return '#';
 
   // Relative paths: /, #, ./ — safe without further checks
