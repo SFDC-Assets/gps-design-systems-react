@@ -1,0 +1,38 @@
+{
+  "name": "@sfgps-ds/react-ontario",
+  "version": "0.1.0",
+  "description": "Ontario Design System React wrapper — Salesforce GPS Design Systems",
+  "license": "Apache-2.0",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./dist/styles.css": "./dist/styles.css"
+  },
+  "sideEffects": false,
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "@ongov/ontario-design-system-component-library-react": "^8.1.0",
+    "dompurify": ">=3 <4",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "author": "Salesforce GPS Accelerators",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SFDC-Assets/gps-design-systems-react"
+  }
+}

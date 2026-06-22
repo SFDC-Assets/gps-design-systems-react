@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) 2026, Salesforce GPS Accelerators.
+ * All rights reserved.
+ * Licensed under the Apache License, Version 2.0.
+ */
+import { OntarioPageAlert as _OntarioPageAlert } from '@ongov/ontario-design-system-component-library-react';
+import type { ComponentProps } from 'react';
+import { safeHtml } from '../../utils/safeHtml';
+
+export type OntarioPageAlertProps = ComponentProps<typeof _OntarioPageAlert>;
+
+export function OntarioPageAlert(props: OntarioPageAlertProps) {
+  const body = safeHtml(props.body ?? '').__html;
+
+  return <_OntarioPageAlert {...props} body={body} />;
+}
