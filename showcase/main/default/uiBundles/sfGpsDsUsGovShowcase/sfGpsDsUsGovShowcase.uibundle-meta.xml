@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <UIBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-    <masterLabel>USWDS Showcase</masterLabel>
     <description>USWDS React component library showcase for Salesforce React Experience Cloud.</description>
     <isActive>true</isActive>
+    <masterLabel>USWDS Showcase</masterLabel>
+    <target>Experience</target>
     <version>1</version>
 </UIBundle>

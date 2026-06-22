@@ -23,12 +23,32 @@ export default defineConfig({
       use: { ...devices['iPhone 12'] },
       testMatch: ['**/a11y.spec.ts', '**/banner.spec.ts'],
     },
+    // Ontario lab — runs on port 4174, Ontario specs only
+    {
+      name: 'ontario-chromium',
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:4174' },
+      testMatch: ['**/ontario/**/*.spec.ts'],
+    },
+    {
+      name: 'ontario-firefox',
+      use: { ...devices['Desktop Firefox'], baseURL: 'http://127.0.0.1:4174' },
+      testMatch: ['**/ontario/**/*.spec.ts'],
+    },
   ],
-  webServer: {
-    command: 'npx vite --config apps/component-lab/vite.config.ts --port 4173 --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  webServer: [
+    {
+      command: 'npx vite --config apps/component-lab/vite.config.ts --port 4173 --host 127.0.0.1',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
+      command: 'npx vite --config apps/ontario-lab/vite.config.ts --port 4174 --host 127.0.0.1',
+      url: 'http://127.0.0.1:4174',
+      reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+  ],
 });

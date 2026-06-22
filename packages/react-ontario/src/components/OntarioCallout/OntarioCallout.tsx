@@ -10,7 +10,7 @@ import { safeHtml } from '../../utils/safeHtml';
 export type OntarioCalloutProps = ComponentProps<typeof _OntarioCallout>;
 
 export function OntarioCallout(props: OntarioCalloutProps) {
-  const body = safeHtml(props.body ?? '').__html;
+  const content = props.content != null ? safeHtml(props.content).__html : props.content;
 
-  return <_OntarioCallout {...props} body={body} />;
+  return <_OntarioCallout {...props} content={content} />;
 }

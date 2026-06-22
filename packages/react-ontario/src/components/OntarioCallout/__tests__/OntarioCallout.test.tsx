@@ -154,7 +154,7 @@ describe('OntarioCallout — Props', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Security — HTML sanitization (body prop always sanitized)
+// Security — HTML sanitization (content prop)
 // ---------------------------------------------------------------------------
 describe('OntarioCallout — Security', () => {
   it('does not sanitize plain text headingContent', () => {
@@ -170,46 +170,40 @@ describe('OntarioCallout — Security', () => {
     expect(el).toHaveAttribute('data-prop-headingcontent', 'Plain text <not html>');
   });
 
-  it('strips script tags from html headingContent', () => {
-    // NOTE: The wrapper does NOT sanitize headingContent — only the `body` prop
-    // is sanitized. Sanitization of headingContent (if needed) must be done by
-    // the upstream Stencil component or the caller. This test documents that the
-    // body prop's <script> tags ARE stripped, which exercises the safeHtml path.
-    render(<OntarioCallout body="<b>Title</b><script>alert(1)</script>" />);
+  it('strips script tags from content prop', () => {
+    // The wrapper sanitizes the `content` prop via safeHtml().
+    render(<OntarioCallout content="<b>Title</b><script>alert(1)</script>" />);
     const el = screen.getByTestId('mock-ontariocallout');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('<script');
     expect(forwarded).not.toContain('alert(1)');
   });
 
-  it('strips event handlers from html headingContent', () => {
-    // NOTE: The wrapper does NOT sanitize headingContent — only the `body` prop
-    // is sanitized. This test verifies that onerror is stripped from body.
-    render(<OntarioCallout body='<img src="x" onerror="alert(1)">' />);
+  it('strips event handlers from content prop', () => {
+    render(<OntarioCallout content='<img src="x" onerror="alert(1)">' />);
     const el = screen.getByTestId('mock-ontariocallout');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('onerror');
   });
 
-  it('strips <script> from body prop', () => {
-    // The wrapper always sanitizes the body prop via safeHtml().
-    render(<OntarioCallout body="Safe text<script>alert(1)</script>" />);
+  it('strips <script> from content prop', () => {
+    render(<OntarioCallout content="Safe text<script>alert(1)</script>" />);
     const el = screen.getByTestId('mock-ontariocallout');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('<script');
   });
 
-  it('strips onerror attribute from body prop', () => {
-    render(<OntarioCallout body='<img src="x" onerror="alert(1)">' />);
+  it('strips onerror attribute from content prop', () => {
+    render(<OntarioCallout content='<img src="x" onerror="alert(1)">' />);
     const el = screen.getByTestId('mock-ontariocallout');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('onerror');
   });
 
-  it('forwards safe body HTML after sanitization', () => {
-    render(<OntarioCallout body="<p>Safe paragraph</p>" />);
+  it('forwards safe content HTML after sanitization', () => {
+    render(<OntarioCallout content="<p>Safe paragraph</p>" />);
     const el = screen.getByTestId('mock-ontariocallout');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).toContain('Safe paragraph');
   });
 });
@@ -438,5 +432,51 @@ describe('OntarioCallout — Axe Accessibility', () => {
     );
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// BUG: SEC-CALLOUT-1 — wrapper uses `props.body` but upstream prop is `content`
+// The wrapper calls safeHtml(props.body) then passes the sanitized result as
+// `body={body}` to the upstream component. But the upstream OntarioCallout has
+// no `body` prop — its text prop is `content`. This means:
+//   1. The user-supplied `content` prop is forwarded unsanitized via the spread.
+//   2. The sanitized value is forwarded to a non-existent `body` prop (no-op).
+//
+// These tests SHOULD FAIL until the wrapper is fixed to sanitize `content`
+// and forward it as `content` (not `body`).
+// ---------------------------------------------------------------------------
+describe('OntarioCallout — BUG SEC-CALLOUT-1 (content/body mismatch)', () => {
+  it('SHOULD NOT forward unsanitized content via spread when content contains XSS', () => {
+    // The wrapper must sanitize the `content` prop, not a `body` prop.
+    // When content has a <script>, the forwarded data-prop-content must not contain it.
+    render(<OntarioCallout content="<p>Safe</p><script>alert(1)</script>" />);
+    const el = screen.getByTestId('mock-ontariocallout');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // BUG: currently the wrapper spreads props (including unsanitized content)
+    // then overwrites the non-existent `body` prop — so data-prop-content still
+    // has the raw XSS payload. This assertion will FAIL (red) until fixed.
+    expect(forwarded).not.toContain('<script');
+  });
+
+  it('SHOULD NOT forward unsanitized onerror via content spread', () => {
+    render(<OntarioCallout content='<img src="x" onerror="alert(1)">' />);
+    const el = screen.getByTestId('mock-ontariocallout');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // BUG: wrapper only sanitizes `body`, not `content`. data-prop-content will
+    // contain the onerror attribute until fixed.
+    expect(forwarded).not.toContain('onerror');
+  });
+
+  it('SHOULD forward the body prop as an empty string to the upstream (body is a ghost prop)', () => {
+    // The wrapper computes: body = safeHtml(props.body ?? '').  When `body` is
+    // not passed, it sanitizes the empty string and forwards `body=""` to
+    // upstream. But upstream has no `body` prop — this is a wasted write.
+    // After the fix, no `body` attribute should appear on the mock at all.
+    render(<OntarioCallout content="Hello" />);
+    const el = screen.getByTestId('mock-ontariocallout');
+    // BUG: currently the wrapper always forwards `body={...}` even though
+    // upstream ignores it. After the fix the `body` data attribute must be absent.
+    expect(el).not.toHaveAttribute('data-prop-body');
   });
 });

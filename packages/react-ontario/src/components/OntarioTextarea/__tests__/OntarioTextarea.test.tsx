@@ -11,6 +11,9 @@ import { resolve } from 'path';
 import { describe, it, expect, vi } from 'vitest';
 import { OntarioProvider } from '../../../context/OntarioContext';
 import { OntarioTextarea } from '../OntarioTextarea';
+// Import the mocked upstream component so we can inspect call args in bug tests.
+// vi.mock is hoisted so this resolves to the mock, not the real package.
+import { OntarioTextarea as _UpstreamTextarea } from '@ongov/ontario-design-system-component-library-react';
 
 // Absolute path to the component source for static-analysis tests.
 // process.cwd() is the package root when vitest runs.
@@ -510,5 +513,35 @@ describe('OntarioTextarea — Controlled State', () => {
     const el = screen.getByTestId('mock-ontariotextarea');
     // Value attribute reflects the prop, not any internal state.
     expect(el).toHaveAttribute('data-prop-value', 'initial');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// BUG: WRAP-TEXTAREA-1 — `textareaOnChange` / `onTextareaChange` are not upstream props.
+// The upstream OntarioTextarea has no `textareaOnChange` prop; the DOM-change
+// handler is `customOnChange`. The wrapper currently assigns:
+//   textareaOnChange={props.textareaOnChange ?? props.onTextareaChange}
+// …to a non-existent upstream prop, leaking a ghost attribute every render.
+//
+// These tests SHOULD FAIL until the wrapper is fixed.
+// ---------------------------------------------------------------------------
+describe('OntarioTextarea — BUG WRAP-TEXTAREA-1 (textareaOnChange ghost prop)', () => {
+  it('SHOULD NOT write textareaOnChange onto the upstream props object', () => {
+    const UpstreamMock = vi.mocked(_UpstreamTextarea) as ReturnType<typeof vi.fn>;
+    UpstreamMock.mockClear();
+    render(<OntarioTextarea caption="Notes" />);
+    const lastCallProps = UpstreamMock.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    // BUG: currently `textareaOnChange` key is always present (set to undefined).
+    expect(lastCallProps).not.toHaveProperty('textareaOnChange');
+  });
+
+  it('SHOULD forward customOnChange to the upstream props object', () => {
+    const handler = vi.fn();
+    const UpstreamMock = vi.mocked(_UpstreamTextarea) as ReturnType<typeof vi.fn>;
+    UpstreamMock.mockClear();
+    render(<OntarioTextarea caption="Notes" customOnChange={handler} />);
+    const lastCallProps = UpstreamMock.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    // After the fix the handler must arrive under `customOnChange`.
+    expect(lastCallProps).toHaveProperty('customOnChange', handler);
   });
 });

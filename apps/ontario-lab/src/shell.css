@@ -1,0 +1,411 @@
+/* Ontario Lab shell — selectors prefixed cl- (same as component-lab, safe to share) */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.cl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cl-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.cl-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── top bar — Ontario black ─────────────────────────────────────────────── */
+.cl-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  height: 52px;
+  background: #1a1a1a;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.cl-topbar__menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cl-topbar__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.cl-topbar__title:hover { color: #ccc; }
+
+.cl-topbar__pkg-badges {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* ── badges ──────────────────────────────────────────────────────────────── */
+.cl-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cl-badge--ontario { background: #0b6e4f; color: #fff; }
+
+/* ── sidebar ─────────────────────────────────────────────────────────────── */
+.cl-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background: #f0f0f0;
+  border-right: 1px solid #dfe1e2;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 52px);
+  position: sticky;
+  top: 52px;
+}
+
+.cl-sidebar__search-wrap {
+  position: relative;
+  padding: 12px 12px 8px;
+  flex-shrink: 0;
+}
+
+.cl-sidebar__search {
+  width: 100%;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid #a9aeb1;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background: #fff;
+  color: #1b1b1b;
+}
+.cl-sidebar__search:focus {
+  outline: 2px solid #0b6e4f;
+  outline-offset: 1px;
+}
+
+.cl-sidebar__search-clear {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #71767a;
+  font-size: 12px;
+  padding: 2px 4px;
+  line-height: 1;
+}
+.cl-sidebar__search-clear:hover { color: #1b1b1b; }
+
+.cl-sidebar__group {
+  padding: 0 0 8px;
+}
+
+.cl-sidebar__group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #565c65;
+  margin: 0;
+}
+
+.cl-sidebar__group-count {
+  font-size: 0.65rem;
+  background: #dfe1e2;
+  border-radius: 10px;
+  padding: 1px 6px;
+  color: #565c65;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cl-sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cl-sidebar__link {
+  display: block;
+  padding: 5px 16px;
+  font-size: 0.875rem;
+  color: #1b1b1b;
+  text-decoration: none;
+  transition: background 0.1s;
+}
+.cl-sidebar__link:hover { background: #dfe1e2; }
+.cl-sidebar__link--active {
+  background: #0b6e4f;
+  color: #fff;
+  font-weight: 600;
+}
+.cl-sidebar__link--active:hover { background: #08573e; }
+
+.cl-sidebar__empty {
+  padding: 16px;
+  color: #71767a;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.cl-sidebar-overlay {
+  display: none;
+}
+
+/* ── main area ───────────────────────────────────────────────────────────── */
+.cl-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  outline: none;
+}
+
+/* ── demo shell ──────────────────────────────────────────────────────────── */
+.cl-demo {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.cl-demo__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 0;
+  border-bottom: 1px solid #dfe1e2;
+  flex-shrink: 0;
+}
+
+.cl-demo__title {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1b1b1b;
+}
+
+.cl-demo__tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 24px;
+  border-bottom: 1px solid #dfe1e2;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.cl-demo__tab {
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  color: #565c65;
+  transition: color 0.1s, border-color 0.1s;
+  margin-bottom: -1px;
+}
+.cl-demo__tab:hover { color: #1b1b1b; }
+.cl-demo__tab--active {
+  color: #0b6e4f;
+  border-bottom-color: #0b6e4f;
+}
+
+.cl-demo__panel { flex: 1; }
+.cl-demo__panel[hidden] { display: none; }
+.cl-demo__panel--preview { padding: 0; }
+
+/* ── source viewer ───────────────────────────────────────────────────────── */
+.cl-demo__panel--source {
+  display: flex;
+  flex-direction: column;
+  background: #1b1b1b;
+  min-height: 500px;
+}
+
+.cl-source__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #3d3d3d;
+  flex-shrink: 0;
+}
+
+.cl-source__filename {
+  font-family: 'Roboto Mono', 'Cascadia Code', 'Source Code Pro', monospace;
+  font-size: 0.8rem;
+  color: #a9aeb1;
+}
+
+.cl-source__copy-btn {
+  background: #3d3d3d;
+  border: 1px solid #565c65;
+  border-radius: 4px;
+  color: #dfe1e2;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  transition: background 0.1s;
+}
+.cl-source__copy-btn:hover { background: #565c65; }
+
+.cl-source__pre {
+  margin: 0;
+  padding: 20px;
+  flex: 1;
+  overflow: auto;
+  font-family: 'Roboto Mono', 'Cascadia Code', 'Source Code Pro', Courier, monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #dfe1e2;
+  white-space: pre;
+  tab-size: 2;
+}
+.cl-source__pre:focus { outline: 2px solid #0b6e4f; outline-offset: -2px; }
+
+/* ── welcome page ────────────────────────────────────────────────────────── */
+.cl-welcome {
+  max-width: 720px;
+  padding: 40px 32px;
+}
+
+.cl-welcome__lead {
+  font-size: 1.1rem;
+  color: #3d4551;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+.cl-welcome__stats {
+  display: flex;
+  gap: 32px;
+  margin: 32px 0;
+}
+
+.cl-stat {
+  display: flex;
+  flex-direction: column;
+}
+.cl-stat__num {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1;
+}
+.cl-stat__label {
+  font-size: 0.875rem;
+  color: #565c65;
+  margin-top: 4px;
+}
+
+.cl-welcome__cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.cl-welcome__card {
+  border: 1px solid #dfe1e2;
+  border-radius: 6px;
+  padding: 16px 20px;
+  background: #f9f9f9;
+}
+.cl-welcome__card h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: #1a1a1a;
+}
+.cl-welcome__card p {
+  font-size: 0.875rem;
+  color: #3d4551;
+  margin: 0;
+  line-height: 1.5;
+}
+.cl-welcome__card code {
+  background: #e6e6e6;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 0.8em;
+  font-family: monospace;
+}
+
+.cl-welcome__hint {
+  color: #71767a;
+  font-size: 0.875rem;
+  margin-top: 24px;
+}
+
+/* ── mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .cl-topbar__menu-btn {
+    display: flex;
+    align-items: center;
+  }
+
+  .cl-sidebar {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    bottom: 0;
+    z-index: 150;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    height: calc(100vh - 52px);
+  }
+  .cl-sidebar--open { transform: translateX(0); }
+
+  .cl-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 52px 0 0 0;
+    z-index: 140;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .cl-welcome__cards { grid-template-columns: 1fr; }
+  .cl-welcome { padding: 24px 16px; }
+  .cl-demo__header { padding: 16px 16px 0; }
+  .cl-demo__tabs { padding: 0 16px; }
+}

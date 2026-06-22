@@ -1,0 +1,5 @@
+{
+  "apiName" : "civic",
+  "type" : "sfdc_cms__view",
+  "path" : "views"
+}

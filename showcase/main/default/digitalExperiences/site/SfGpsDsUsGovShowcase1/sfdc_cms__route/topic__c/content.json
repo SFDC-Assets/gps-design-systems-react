@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "topic",
+  "contentBody" : {
+    "activeViewId" : "topic",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-topic",
+    "urlPrefix" : "topic"
+  },
+  "urlName" : "topic"
+}

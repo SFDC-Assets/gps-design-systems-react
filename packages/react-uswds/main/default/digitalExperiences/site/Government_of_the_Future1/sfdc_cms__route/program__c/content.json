@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "program",
+  "contentBody" : {
+    "activeViewId" : "program",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-program",
+    "urlPrefix" : "program"
+  },
+  "urlName" : "program"
+}

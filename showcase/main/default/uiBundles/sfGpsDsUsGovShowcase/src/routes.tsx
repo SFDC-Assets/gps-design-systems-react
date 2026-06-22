@@ -65,6 +65,41 @@ const TextareaPage = lazy(() => import('./pages/uswds/TextareaPage'));
 const TimepickerPage = lazy(() => import('./pages/uswds/TimepickerPage'));
 const TooltipPage = lazy(() => import('./pages/uswds/TooltipPage'));
 
+// ── Ontario component pages (lazy) ───────────────────────────────────────────
+const OntarioAccordionPage = lazy(() => import('./pages/ontario/OntarioAccordionPage'));
+const OntarioAsidePage = lazy(() => import('./pages/ontario/OntarioAsidePage'));
+const OntarioBackToTopPage = lazy(() => import('./pages/ontario/OntarioBackToTopPage'));
+const OntarioBadgePage = lazy(() => import('./pages/ontario/OntarioBadgePage'));
+const OntarioBlockquotePage = lazy(() => import('./pages/ontario/OntarioBlockquotePage'));
+const OntarioButtonPage = lazy(() => import('./pages/ontario/OntarioButtonPage'));
+const OntarioCalloutPage = lazy(() => import('./pages/ontario/OntarioCalloutPage'));
+const OntarioCardPage = lazy(() => import('./pages/ontario/OntarioCardPage'));
+const OntarioCardCollectionPage = lazy(() => import('./pages/ontario/OntarioCardCollectionPage'));
+const OntarioCheckboxesPage = lazy(() => import('./pages/ontario/OntarioCheckboxesPage'));
+const OntarioCriticalAlertPage = lazy(() => import('./pages/ontario/OntarioCriticalAlertPage'));
+const OntarioDateInputPage = lazy(() => import('./pages/ontario/OntarioDateInputPage'));
+const OntarioDropdownListPage = lazy(() => import('./pages/ontario/OntarioDropdownListPage'));
+const OntarioFieldsetPage = lazy(() => import('./pages/ontario/OntarioFieldsetPage'));
+const OntarioFooterPage = lazy(() => import('./pages/ontario/OntarioFooterPage'));
+const OntarioFormContainerPage = lazy(() => import('./pages/ontario/OntarioFormContainerPage'));
+const OntarioHeaderPage = lazy(() => import('./pages/ontario/OntarioHeaderPage'));
+const OntarioHeaderMenuTabsPage = lazy(() => import('./pages/ontario/OntarioHeaderMenuTabsPage'));
+const OntarioHeaderOverflowMenuPage = lazy(() => import('./pages/ontario/OntarioHeaderOverflowMenuPage'));
+const OntarioHintExpanderPage = lazy(() => import('./pages/ontario/OntarioHintExpanderPage'));
+const OntarioHintTextPage = lazy(() => import('./pages/ontario/OntarioHintTextPage'));
+const OntarioInputPage = lazy(() => import('./pages/ontario/OntarioInputPage'));
+const OntarioLanguageTogglePage = lazy(() => import('./pages/ontario/OntarioLanguageTogglePage'));
+const OntarioLoadingIndicatorPage = lazy(() => import('./pages/ontario/OntarioLoadingIndicatorPage'));
+const OntarioPageAlertPage = lazy(() => import('./pages/ontario/OntarioPageAlertPage'));
+const OntarioRadioButtonsPage = lazy(() => import('./pages/ontario/OntarioRadioButtonsPage'));
+const OntarioSearchBoxPage = lazy(() => import('./pages/ontario/OntarioSearchBoxPage'));
+const OntarioStepIndicatorPage = lazy(() => import('./pages/ontario/OntarioStepIndicatorPage'));
+const OntarioSummaryListPage = lazy(() => import('./pages/ontario/OntarioSummaryListPage'));
+const OntarioTablePage = lazy(() => import('./pages/ontario/OntarioTablePage'));
+const OntarioTaskPage = lazy(() => import('./pages/ontario/OntarioTaskPage'));
+const OntarioTaskListPage = lazy(() => import('./pages/ontario/OntarioTaskListPage'));
+const OntarioTextareaPage = lazy(() => import('./pages/ontario/OntarioTextareaPage'));
+
 // ── Gov component-lab pages (lazy) ───────────────────────────────────────────
 const AccessibilityControlPanelPage = lazy(() => import('./pages/gov/AccessibilityControlPanelPage'));
 const ApplicationStatusTimelinePage = lazy(() => import('./pages/gov/ApplicationStatusTimelinePage'));
@@ -245,6 +280,40 @@ export const routes: RouteObject[] = [
       { path: '/uswds/textarea', element: wrap(TextareaPage) },
       { path: '/uswds/timepicker', element: wrap(TimepickerPage) },
       { path: '/uswds/tooltip', element: wrap(TooltipPage) },
+      // ── Ontario component routes ────────────────────────────────────────
+      { path: '/ontario/accordion', element: wrap(OntarioAccordionPage) },
+      { path: '/ontario/aside', element: wrap(OntarioAsidePage) },
+      { path: '/ontario/back-to-top', element: wrap(OntarioBackToTopPage) },
+      { path: '/ontario/badge', element: wrap(OntarioBadgePage) },
+      { path: '/ontario/blockquote', element: wrap(OntarioBlockquotePage) },
+      { path: '/ontario/button', element: wrap(OntarioButtonPage) },
+      { path: '/ontario/callout', element: wrap(OntarioCalloutPage) },
+      { path: '/ontario/card', element: wrap(OntarioCardPage) },
+      { path: '/ontario/card-collection', element: wrap(OntarioCardCollectionPage) },
+      { path: '/ontario/checkboxes', element: wrap(OntarioCheckboxesPage) },
+      { path: '/ontario/critical-alert', element: wrap(OntarioCriticalAlertPage) },
+      { path: '/ontario/date-input', element: wrap(OntarioDateInputPage) },
+      { path: '/ontario/dropdown-list', element: wrap(OntarioDropdownListPage) },
+      { path: '/ontario/fieldset', element: wrap(OntarioFieldsetPage) },
+      { path: '/ontario/footer', element: wrap(OntarioFooterPage) },
+      { path: '/ontario/form-container', element: wrap(OntarioFormContainerPage) },
+      { path: '/ontario/header', element: wrap(OntarioHeaderPage) },
+      { path: '/ontario/header-menu-tabs', element: wrap(OntarioHeaderMenuTabsPage) },
+      { path: '/ontario/header-overflow-menu', element: wrap(OntarioHeaderOverflowMenuPage) },
+      { path: '/ontario/hint-expander', element: wrap(OntarioHintExpanderPage) },
+      { path: '/ontario/hint-text', element: wrap(OntarioHintTextPage) },
+      { path: '/ontario/input', element: wrap(OntarioInputPage) },
+      { path: '/ontario/language-toggle', element: wrap(OntarioLanguageTogglePage) },
+      { path: '/ontario/loading-indicator', element: wrap(OntarioLoadingIndicatorPage) },
+      { path: '/ontario/page-alert', element: wrap(OntarioPageAlertPage) },
+      { path: '/ontario/radio-buttons', element: wrap(OntarioRadioButtonsPage) },
+      { path: '/ontario/search-box', element: wrap(OntarioSearchBoxPage) },
+      { path: '/ontario/step-indicator', element: wrap(OntarioStepIndicatorPage) },
+      { path: '/ontario/summary-list', element: wrap(OntarioSummaryListPage) },
+      { path: '/ontario/table', element: wrap(OntarioTablePage) },
+      { path: '/ontario/task', element: wrap(OntarioTaskPage) },
+      { path: '/ontario/task-list', element: wrap(OntarioTaskListPage) },
+      { path: '/ontario/textarea', element: wrap(OntarioTextareaPage) },
       // ── Gov component-lab routes ────────────────────────────────────────
       { path: '/gov/accessibility-control-panel', element: wrap(AccessibilityControlPanelPage) },
       { path: '/gov/application-status-timeline', element: wrap(ApplicationStatusTimelinePage) },

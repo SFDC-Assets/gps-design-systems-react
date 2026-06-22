@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "forms",
+  "contentBody" : {
+    "activeViewId" : "forms",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-forms",
+    "urlPrefix" : "forms"
+  },
+  "urlName" : "forms"
+}

@@ -14,11 +14,5 @@ export function OntarioRadioButtons(props: OntarioRadioButtonsProps) {
 
   const language = props.language ?? contextLanguage;
 
-  return (
-    <_OntarioRadioButtons
-      {...props}
-      language={language}
-      radioOnChange={props.onRadioChange}
-    />
-  );
+  return <_OntarioRadioButtons {...props} language={language} />;
 }

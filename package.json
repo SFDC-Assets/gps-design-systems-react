@@ -24,6 +24,8 @@
     "e2e:fixtures:preview": "vite --config apps/component-lab/vite.config.ts preview --port 4173",
     "e2e:showcase": "playwright test --config playwright.showcase.config.ts",
     "e2e:showcase:ui": "playwright test --config playwright.showcase.config.ts --ui",
+    "e2e:showcase:ontario": "playwright test --config playwright.showcase.config.ts --project ontario-showcase-chromium",
+    "e2e:showcase:ontario:live": "playwright test --config playwright.showcase.config.ts --project ontario-live-chromium",
     "dev": "vite --config apps/component-lab/vite.config.ts --port 4173 --host 127.0.0.1",
     "dev:showcase": "vite --config showcase/main/default/uiBundles/sfGpsDsUsGovShowcase/vite.config.ts --port 4174 --host 127.0.0.1",
     "changeset": "changeset",

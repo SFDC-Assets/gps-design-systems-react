@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Government of the Future</label>
+    <site>
+        <urlPathPrefix>govfuture</urlPathPrefix>
+    </site>
+    <space>site/Government_of_the_Future1</space>
+</DigitalExperienceConfig>

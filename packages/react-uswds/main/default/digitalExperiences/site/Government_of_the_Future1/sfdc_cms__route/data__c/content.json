@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "data",
+  "contentBody" : {
+    "activeViewId" : "data",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-data",
+    "urlPrefix" : "data"
+  },
+  "urlName" : "data"
+}

@@ -5,6 +5,7 @@
  */
 import { OntarioAccordion as _OntarioAccordion } from '@ongov/ontario-design-system-component-library-react';
 import type { ComponentProps } from 'react';
+import { useMemo } from 'react';
 import { useOntario } from '../../context/OntarioContext';
 import { safeHtml } from '../../utils/safeHtml';
 
@@ -30,19 +31,22 @@ export function OntarioAccordion(props: OntarioAccordionProps) {
 
   const language = props.language ?? contextLanguage;
 
-  let accordionData = props.accordionData;
-  if (accordionData !== undefined) {
-    if (typeof accordionData === 'string') {
+  const accordionData = useMemo(() => {
+    const raw = props.accordionData;
+    if (raw === undefined) return raw;
+    if (typeof raw === 'string') {
       try {
-        const parsed: AccordionItem[] = JSON.parse(accordionData);
-        accordionData = JSON.stringify(sanitizeAccordionData(parsed));
+        const parsed: AccordionItem[] = JSON.parse(raw);
+        return JSON.stringify(sanitizeAccordionData(parsed));
       } catch {
-        // leave unparseable string unchanged
+        return raw;
       }
-    } else if (Array.isArray(accordionData)) {
-      accordionData = sanitizeAccordionData(accordionData as AccordionItem[]);
     }
-  }
+    if (Array.isArray(raw)) {
+      return sanitizeAccordionData(raw as AccordionItem[]);
+    }
+    return raw;
+  }, [props.accordionData]);
 
   return <_OntarioAccordion {...props} language={language} accordionData={accordionData} />;
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>SfGpsDsUsGovShowcase</label>
+    <site>
+        <urlPathPrefix>sfgpsdsusgov</urlPathPrefix>
+    </site>
+    <space>site/SfGpsDsUsGovShowcase1</space>
+</DigitalExperienceConfig>

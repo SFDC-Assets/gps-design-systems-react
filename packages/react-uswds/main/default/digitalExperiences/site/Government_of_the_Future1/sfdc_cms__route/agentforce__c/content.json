@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "agentforce",
+  "contentBody" : {
+    "activeViewId" : "agentforce",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-agentforce",
+    "urlPrefix" : "agentforce"
+  },
+  "urlName" : "agentforce"
+}

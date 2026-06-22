@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "contacts",
+  "contentBody" : {
+    "activeViewId" : "contacts",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-contacts",
+    "urlPrefix" : "contacts"
+  },
+  "urlName" : "contacts"
+}

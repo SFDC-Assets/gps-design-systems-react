@@ -10,7 +10,7 @@ import { safeHtml } from '../../utils/safeHtml';
 export type OntarioPageAlertProps = ComponentProps<typeof _OntarioPageAlert>;
 
 export function OntarioPageAlert(props: OntarioPageAlertProps) {
-  const body = safeHtml(props.body ?? '').__html;
+  const content = props.content != null ? safeHtml(props.content).__html : props.content;
 
-  return <_OntarioPageAlert {...props} body={body} />;
+  return <_OntarioPageAlert {...props} content={content} />;
 }

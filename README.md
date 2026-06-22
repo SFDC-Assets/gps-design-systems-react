@@ -1,10 +1,10 @@
-# @sfgps-ds/react-uswds
+# Salesforce GPS Accelerators — React Design System Libraries
 
-**USWDS 3.13 React component library for Salesforce Experience Cloud.**
+**USWDS 3.13 and Ontario Government Design System React component libraries for Salesforce Experience Cloud.**
 
-Built by Salesforce GPS Accelerators, this library brings the full U.S. Web Design System to Salesforce Experience Cloud's native React developer experience. Components deploy directly on Salesforce React Experience Cloud — no LWC bridge required.
+Built by Salesforce GPS Accelerators, these libraries bring U.S. and Canadian government design systems to Salesforce Experience Cloud's native React developer experience. Components deploy directly on Salesforce React Experience Cloud — no LWC bridge required.
 
-**1,100+ tests** — unit tests across 70+ files
+**4,700+ tests** — unit tests and Playwright e2e tests across all packages
 
 ---
 
@@ -13,13 +13,14 @@ Built by Salesforce GPS Accelerators, this library brings the full U.S. Web Desi
 | Layer | What it does |
 |---|---|
 | **React component library** (`packages/react-uswds/src/`) | 54 pure-React USWDS 3.13 components. No Salesforce dependencies. Publishable to npm as `@sfgps-ds/react-uswds`. |
+| **Ontario React component library** (`packages/react-ontario/src/`) | 33 Ontario Government Design System components wrapping `@ongov/ontario-design-system-component-library-react` Stencil web components. No Salesforce dependencies. Publishable to npm as `@sfgps-ds/react-ontario`. |
 | **Salesforce React Experience Cloud** | Components deploy directly using Salesforce's native React developer experience — no LWC bridge or IIFE bundle required. See [Salesforce Multi-Framework developer guide](https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-reactdev-overview.html). |
 
 ---
 
 ## Quick start
 
-### Standalone React (Vite, CRA, Next.js)
+### `@sfgps-ds/react-uswds` — USWDS (Standalone React: Vite, CRA, Next.js)
 
 ```bash
 npm install @sfgps-ds/react-uswds dompurify
@@ -41,9 +42,33 @@ function App() {
 }
 ```
 
+### `@sfgps-ds/react-ontario` — Ontario Design System (Standalone React: Vite, CRA, Next.js)
+
+```bash
+npm install @sfgps-ds/react-ontario @ongov/ontario-design-system-component-library-react dompurify
+```
+
+```tsx
+import { OntarioProvider, OntarioButton, OntarioHeader } from "@sfgps-ds/react-ontario";
+import "@sfgps-ds/react-ontario/dist/styles.css";
+
+function App() {
+  return (
+    <OntarioProvider assetsBasePath="/assets">
+      <OntarioHeader
+        applicationHeaderInfo={{ name: "My Application", href: "/" }}
+      />
+      <OntarioButton label="Get started" type="primary" />
+    </OntarioProvider>
+  );
+}
+```
+
+`OntarioProvider` is required — it calls Stencil's `setAssetPath` to wire the web component asset path. Without it, icons and other static assets will not resolve.
+
 ### Salesforce React Experience Cloud
 
-Import components directly — no bridge or bundle step required:
+Import components directly from either library — no bridge or bundle step required:
 
 ```tsx
 import { SfGpsDsUsGovProvider, Banner, Alert } from "@sfgps-ds/react-uswds";
@@ -222,7 +247,7 @@ Three lint rules enforce the React/Salesforce boundary at build time:
 | Rule | Scope | What it blocks |
 |---|---|---|
 | **SB-1** | All React source | `@salesforce/apex/*`, `@salesforce/label/*`, `@salesforce/schema/*`, and 6 other LWC virtual modules — not resolvable outside the LWC compile context |
-| **PB-1** | `packages/react-bridge/**` | Imports from `@sfgps-ds/react-uswds` or `@gov-ido/gov-components` — the platform adapter layer must stay design-system-agnostic |
+| **PB-1** | `packages/react-bridge/**` | Imports from `@sfgps-ds/react-uswds`, `@sfgps-ds/react-ontario`, or `@gov-ido/gov-components` — the platform adapter layer must stay design-system-agnostic |
 | **SER-2** | `packages/react-bridge/**` | `JSON.parse(JSON.stringify(` — use `stripProxy()` instead, which correctly handles `Date`, `Map`, `Set`, and `BigInt` |
 
 All three are ESLint errors that fail the build. `@salesforce/agentforce-conversation-client` is a real npm package and is not restricted.
@@ -239,10 +264,11 @@ This section is intended for legal review. It lists every third-party package th
 
 | Package | Version | License | Role | Ships how |
 |---|---|---|---|---|
-| `react` | 18.3.1 | [MIT](https://github.com/facebook/react/blob/main/LICENSE) | UI rendering engine | Peer dependency — caller provides |
-| `react-dom` | 18.3.1 | [MIT](https://github.com/facebook/react/blob/main/LICENSE) | DOM mounting | Peer dependency — caller provides |
+| `react` | >=18 (`@sfgps-ds/react-uswds`) / ^19 (`@sfgps-ds/react-ontario`) | [MIT](https://github.com/facebook/react/blob/main/LICENSE) | UI rendering engine | Peer dependency — caller provides |
+| `react-dom` | >=18 (`@sfgps-ds/react-uswds`) / ^19 (`@sfgps-ds/react-ontario`) | [MIT](https://github.com/facebook/react/blob/main/LICENSE) | DOM mounting | Peer dependency — caller provides |
 | `dompurify` | 3.2.6 | [MPL-2.0 OR Apache-2.0](https://github.com/cure53/DOMPurify/blob/main/LICENSE) | HTML sanitization for rich-text props (`Alert.body`, `Card.body`, etc.) | Peer dependency — caller provides; externalized from tsup bundle |
 | `@uswds/uswds` | 3.13.0 | [CC0 / Apache-2.0 / SIL OFL 1.1 / MIT (see note)](https://github.com/uswds/uswds/blob/main/LICENSE.md) | USWDS CSS, fonts (Source Sans Pro, Merriweather, Public Sans), icons, and SVG sprite | Served as static assets; not bundled into JS |
+| `@ongov/ontario-design-system-component-library-react` | ^8.1.0 | [MIT](https://github.com/ongov/ontario-design-system-component-library/blob/main/LICENSE) | Ontario Government Design System Stencil web components | Peer dependency for `@sfgps-ds/react-ontario` — caller provides |
 | `@salesforce/agentforce-conversation-client` | 10.2.0 | [Salesforce Terms of Use](https://github.com/salesforce/agentforce-conversation-client) | Agentforce chat widget SDK (`AgentforceWidget` component) | Peer dependency for `@sfgps-ds/react-uswds/agentforce` sub-path only; excluded from the main bundle |
 
 ### License notes for legal review

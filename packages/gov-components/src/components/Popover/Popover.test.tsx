@@ -27,7 +27,7 @@
  * ────────────────────────────────────────────────────────────────────────────
  */
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import {
@@ -248,5 +248,53 @@ describe('Popover — LWS compliance', () => {
       </Popover>
     );
     assertNoScriptInjection(container);
+  });
+
+  // LWS-001 / React correctness: useEffect hooks that register window event
+  // listeners MUST declare [open] in their dependency array. Without it, every
+  // render re-registers the listener — a window.addEventListener leak that
+  // accumulates handlers and causes duplicate event firings in LWS environments.
+  //
+  // This test verifies the behavioral consequence: after N unrelated re-renders
+  // while the popover is open, pressing Escape must call onOpenChange exactly
+  // once. Without [open] deps, each re-render stacks an additional listener and
+  // a single Escape fires the handler N+1 times.
+  test('Escape calls onOpenChange exactly once after unrelated re-renders (no listener leak)', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    // Wrapper that can force unrelated re-renders without changing `open` state.
+    // The Re-render button is INSIDE the popover panel so clicking it does NOT
+    // trigger the click-outside (mousedown) handler on the popover.
+    function Wrapper() {
+      const [count, setCount] = useState(0);
+      return (
+        <Popover
+          trigger={<button>Open</button>}
+          onOpenChange={onOpenChange}
+        >
+          <button onClick={() => setCount((n) => n + 1)}>Re-render</button>
+          <span data-testid="count">{count}</span>
+        </Popover>
+      );
+    }
+
+    render(<Wrapper />);
+
+    // Open the popover
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    onOpenChange.mockClear();
+
+    // Trigger three unrelated re-renders while open — without [open] dep each
+    // re-render stacks an additional keydown listener on window
+    await user.click(screen.getByRole('button', { name: 'Re-render' }));
+    await user.click(screen.getByRole('button', { name: 'Re-render' }));
+    await user.click(screen.getByRole('button', { name: 'Re-render' }));
+    onOpenChange.mockClear();
+
+    // Press Escape — should call onOpenChange(false) exactly once
+    await user.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

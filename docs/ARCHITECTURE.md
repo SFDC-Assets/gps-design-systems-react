@@ -25,6 +25,8 @@ On Salesforce, the library deploys as a **UIBundle** — a Vite-built React SPA 
 
 ### 2.1 Dependency model
 
+#### `@sfgps-ds/react-uswds`
+
 ```mermaid
 graph LR
     App["Consumer App\nor UIBundle"]
@@ -46,6 +48,34 @@ Bundling React inside the library would mean two separate React instances in any
 
 **Why DOMPurify is bundled:**
 DOMPurify is a security-critical dependency. Leaving it as a peer dependency would allow consumers to accidentally omit it or pin an older vulnerable version. Bundling it ensures every deployment uses a tested, vetted version.
+
+#### `@sfgps-ds/react-ontario`
+
+```mermaid
+graph LR
+    App["Consumer App\nor UIBundle"]
+    Lib["@sfgps-ds/react-ontario"]
+    React["react ≥19\n(peer dep)"]
+    ReactDOM["react-dom ≥19\n(peer dep)"]
+    ODS["@ongov/ontario-design-system-\ncomponent-library-react\n(peer dep — Stencil web components)"]
+    DOMPurify["dompurify ^3\n(peer dep)"]
+
+    App -->|"npm install"| Lib
+    App -->|"already has"| React
+    App -->|"already has"| ReactDOM
+    App -->|"already has"| ODS
+    App -->|"already has"| DOMPurify
+    Lib -.->|"peer — NOT bundled"| React
+    Lib -.->|"peer — NOT bundled"| ReactDOM
+    Lib -.->|"peer — NOT bundled"| ODS
+    Lib -.->|"peer — NOT bundled"| DOMPurify
+```
+
+**Why ODS is a peer dependency:**
+`@ongov/ontario-design-system-component-library-react` registers Stencil custom elements as browser globals via side-effect imports. Bundling it inside `react-ontario` would cause the custom element registry to be populated twice if the consumer also imports ODS directly, triggering a `CustomElementRegistry: already defined` runtime error. Declaring it as a peer ensures a single registration.
+
+**Why DOMPurify is a peer dependency here (not bundled):**
+Unlike `react-uswds`, the Ontario package does not ship its own bundle. It is a thin wrapper — the consumer's application already controls the ODS installation, and by extension already manages DOMPurify alongside it. Keeping DOMPurify as a peer avoids duplicating a large security library in the consumer's bundle.
 
 ### 2.2 Build outputs
 
@@ -79,6 +109,7 @@ graph LR
     Bridge["@sfgps-ds/react-bridge\nGateway · Config · Wizard · Pub/Sub"]
     USWDS["@sfgps-ds/react-uswds\nUSWDS components"]
     Gov["@gov-ido/gov-components\nGov components"]
+    Ontario["@sfgps-ds/react-ontario\nOntario DS components"]
     TanStack["@tanstack/react-query"]
     Zustand["zustand"]
     RHF["react-hook-form\n@hookform/resolvers"]
@@ -87,7 +118,9 @@ graph LR
     UIBundle -->|"uses"| Bridge
     UIBundle -->|"uses"| USWDS
     UIBundle -->|"uses"| Gov
+    UIBundle -->|"uses"| Ontario
     USWDS -.->|"does NOT import"| Bridge
+    Ontario -.->|"does NOT import"| Bridge
     Bridge --> TanStack
     Bridge --> Zustand
     Bridge --> RHF
@@ -155,7 +188,77 @@ empApi.subscribe(channel) fires
 
 ---
 
-## 4. HTML Sanitization Architecture
+## 4. Ontario Design System Package
+
+`@sfgps-ds/react-ontario` provides React wrappers around the [Ontario Government Design System](https://designsystem.ontario.ca/) Stencil web components (`@ongov/ontario-design-system-component-library-react`). The pattern differs materially from `react-uswds` — understanding why clarifies both what the package does and what it intentionally does not do.
+
+### 4.1 Why thin wrappers?
+
+Stencil generates the full component implementation and ships it as custom elements. The ODS library handles rendering, styling, internal state, and ARIA semantics. Our wrappers exist only to add three things that ODS cannot provide on its own:
+
+1. **Salesforce platform compatibility** — Stencil's `setAssetPath` must be called before icons and fonts resolve. On Salesforce, static asset URLs are not known at module evaluation time; they are injected at runtime by the LWC host.
+2. **Security for props that accept raw strings** — Components that accept `href` values (e.g., `OntarioButton`) receive `sanitizeHref` to neutralize `javascript:` URIs. Components that accept HTML content receive `safeHtml`/DOMPurify sanitization rendered via React's raw-HTML injection API (`__html`).
+3. **Stable prop-level memoization** — Every sanitization call is wrapped in `useMemo` keyed on the individual prop that changes, not the entire props object, to avoid re-running DOMPurify on every parent re-render.
+
+The wrappers deliberately do not re-implement layout, ARIA, or styling. Any bug in those areas belongs upstream in ODS.
+
+### 4.2 `OntarioProvider` and `setAssetPath`
+
+```mermaid
+graph TD
+    Consumer["Consumer app entry point"]
+    Provider["OntarioProvider\nassetsBasePath='...'"]
+    Effect["useEffect([assetsBasePath])\ncalls setAssetPath(assetsBasePath)"]
+    Stencil["Stencil runtime\nresolves icon SVGs and fonts"]
+
+    Consumer --> Provider
+    Provider --> Effect
+    Effect --> Stencil
+```
+
+`OntarioProvider` calls Stencil's `setAssetPath` inside a `useEffect` rather than at module evaluation time. This follows the same lazy-initialization pattern used for DOMPurify in `react-uswds`. The reason is identical: on Salesforce Experience Cloud, the LWS proxy membrane is not yet settled when JS modules are first evaluated. Calling platform APIs at module level can throw or silently receive a stale proxy target. Deferring to `useEffect` guarantees the call happens after React has mounted the component tree and the platform context is stable.
+
+**Rule:** Never move the `setAssetPath` call outside of `useEffect`. Any refactor that shifts it to module scope will appear to work in local development (where `window` is stable at load) and fail silently on platform.
+
+### 4.3 Stencil shadow DOM and axe testing
+
+Stencil components render inside shadow DOM. This has one important accessibility testing implication: **axe-core cannot pierce the shadow boundary to verify label/input associations**.
+
+For example, an `OntarioInput` component renders an `<input>` inside shadow DOM associated by `id`/`for` to a `<label>` also inside shadow DOM. From axe-core's perspective (running in the light DOM), it cannot see the relationship and will report a false-positive violation such as "Form elements must have labels."
+
+This is an upstream ODS architectural decision, not a bug in our wrappers. The association is structurally correct inside the shadow tree — native browser accessibility APIs (which AT uses) do traverse shadow boundaries and see the correct association. The limitation applies only to programmatic axe-core sweeps.
+
+**Consequence for test authors:** axe tests against `react-ontario` components must either:
+- Suppress known shadow-DOM false-positive rules (e.g., `label`) with a documented justification, or
+- Skip axe on components where the label lives exclusively inside shadow DOM.
+
+Do not "fix" shadow-DOM axe failures by adding redundant light-DOM labels — doing so creates duplicate announcements for screen reader users.
+
+### 4.4 `useMemo` keyed on individual props
+
+All sanitization calls in wrapper components use `useMemo` with granular dependency arrays:
+
+```tsx
+// Correct — memo is invalidated only when the individual prop changes
+const safeHref = useMemo(() => sanitizeHref(href), [href]);
+const safeLabel = useMemo(() => safeHtml(label), [label]);
+
+// Wrong — memo is invalidated on every parent render because
+// `props` is a new object reference each time
+const safeHref = useMemo(() => sanitizeHref(props.href), [props]);
+```
+
+The rule: each `useMemo` must list exactly the prop(s) it consumes and nothing else. This ensures DOMPurify only runs when the relevant content actually changes, not on every render.
+
+### 4.5 Known upstream gap: `OntarioSummaryList`
+
+The Ontario Design System does not yet export a `SummaryList` (review/check-your-answers) component from `@ongov/ontario-design-system-component-library-react`. Our `OntarioSummaryList` component is therefore implemented as a pure-React component (not a Stencil wrapper) that matches ODS visual patterns using ODS CSS custom properties.
+
+When ODS ships a native `SummaryList` Stencil component, `OntarioSummaryList` should be refactored to wrap it using the standard thin-wrapper pattern. Until then, `OntarioSummaryList` is the one component in `react-ontario` that carries its own layout and styling logic.
+
+---
+
+## 5. HTML Sanitization Architecture
 
 Components that accept rich-text props (`body` on `Alert`, `Card`, `SiteAlert`, `ProseBlock`, `SummaryBox`) render content via React's `dangerouslySetInnerHTML`. This API bypasses React's normal escaping and injects raw HTML into the DOM.
 
@@ -207,7 +310,7 @@ If DOMPurify throws during initialization, `safeHtml` falls back to a DOM round-
 
 ---
 
-## 4. Asset Resolution Architecture
+## 6. Asset Resolution Architecture
 
 USWDS requires fonts, an SVG sprite (icons), and images. The library must resolve assets correctly in any environment without hard-coding any path.
 
@@ -242,7 +345,7 @@ Component authors never write a URL — they call `useAssets()` and receive corr
 
 ---
 
-## 5. Component Architecture
+## 7. Component Architecture
 
 ### 5.1 Tier model
 
@@ -298,7 +401,7 @@ graph LR
 
 ---
 
-## 6. CSS Architecture
+## 8. CSS Architecture
 
 ### 6.1 Separate CSS file
 
@@ -316,7 +419,7 @@ When rendering inside a Salesforce Lightning component with shadow DOM, USWDS gl
 
 ---
 
-## 7. Focus Management Patterns
+## 9. Focus Management Patterns
 
 ### 7.1 Modal and SidePanel
 
@@ -340,7 +443,7 @@ Uses an `isSelectingRef` boolean (not `relatedTarget.closest()`) to determine wh
 
 ---
 
-## 8. Platform Constraint Register
+## 10. Platform Constraint Register
 
 This section documents structural constraints that cannot be resolved by this library alone.
 
@@ -385,7 +488,7 @@ The Salesforce frontdoor URL token expires after 15 minutes. If a refresh fails,
 
 ---
 
-## 9. Internationalization Architecture
+## 11. Internationalization Architecture
 
 Both packages ship a `react-i18next` integration so every hardcoded UI string can be translated without forking component code.
 
@@ -485,7 +588,7 @@ it('close button aria-label uses translated string', () => {
 
 ---
 
-## 10. Testing Architecture
+## 12. Testing Architecture
 
 ```mermaid
 graph TD
@@ -508,7 +611,7 @@ Layer 2 (Vite + Playwright) tests real browser behavior without Salesforce infra
 
 ---
 
-## 11. Key Design Decisions Summary
+## 13. Key Design Decisions Summary
 
 | Decision | Alternative considered | Reason chosen |
 |---|---|---|

@@ -37,7 +37,8 @@ export * from './components/OntarioPageAlert';
 export * from './components/OntarioRadioButtons';
 export * from './components/OntarioSearchBox';
 export * from './components/OntarioStepIndicator';
-export * from './components/OntarioSummaryList';
+// OntarioSummaryList intentionally excluded — upstream package does not export it.
+// Remove once upstream ships the component or a custom wrapper is built.
 export * from './components/OntarioTable';
 export * from './components/OntarioTask';
 export * from './components/OntarioTaskList';

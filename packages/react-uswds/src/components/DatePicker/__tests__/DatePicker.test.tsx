@@ -474,3 +474,76 @@ describe('DatePicker', () => {
     expect(input).not.toHaveAttribute('aria-required');
   });
 });
+
+// ── Memoization / performance ─────────────────────────────────────────────────
+// localeMonthNames creates 12 Intl.DateTimeFormat instances per call.
+// localePlaceholder creates 1 more. Without useMemo these run on every render.
+// buildWeeks runs an O(42) loop. Without useMemo they all execute on every
+// keystroke in the text input.
+//
+// These tests verify the behavioral consequence: computed results are stable
+// (same reference / same output) across renders where the governing dep (locale,
+// calendar state) has not changed.
+describe('DatePicker — memoization', () => {
+  // localeMonthNames calls new Intl.DateTimeFormat(locale, {month:'long'}) 12 times per invocation.
+  // Without useMemo this runs on every render. We verify memoization by replacing
+  // globalThis.Intl.DateTimeFormat with a spy class and counting constructor calls.
+  it('localeMonthNames: Intl.DateTimeFormat is NOT instantiated on unrelated re-renders', () => {
+    const OriginalDTF = Intl.DateTimeFormat;
+    let constructorCallCount = 0;
+
+    class SpyDTF extends OriginalDTF {
+      constructor(...args: ConstructorParameters<typeof Intl.DateTimeFormat>) {
+        constructorCallCount++;
+        super(...args);
+      }
+    }
+    // @ts-expect-error replacing global for test
+    globalThis.Intl = { ...Intl, DateTimeFormat: SpyDTF };
+
+    const { rerender } = renderWithProvider(
+      <DatePicker label="Date" value="" onChange={() => {}} />
+    );
+
+    // Reset count after initial render so memo is already populated
+    constructorCallCount = 0;
+
+    // Force a re-render with an unrelated prop change — locale unchanged
+    rerender(
+      <SfGpsDsUsGovProvider assetsBasePath="/test-assets">
+        <DatePicker label="Date" value="" onChange={() => {}} helpText="Changed" />
+      </SfGpsDsUsGovProvider>
+    );
+
+    // Restore before assertion so test failure doesn't leak
+    // @ts-expect-error restoring global
+    globalThis.Intl = { ...Intl, DateTimeFormat: OriginalDTF };
+
+    // Without useMemo([userLocale]): DTF is instantiated 12+ times per render
+    // With useMemo([userLocale]):    DTF is instantiated 0 times (locale unchanged)
+    expect(constructorCallCount).toBe(0);
+  });
+
+  it('buildWeeks: calendar day count is stable across unrelated re-renders', () => {
+    // buildWeeks generates up to 42 Date objects per render. Verify the calendar
+    // grid remains intact after a prop change that should not alter calendar state.
+    const { container, rerender } = renderWithProvider(
+      <DatePicker label="Date" value="2025-03-15" onChange={() => {}} />
+    );
+    const toggle = screen.getByRole('button', { name: /toggle calendar/i });
+    fireEvent.click(toggle);
+
+    const daysBefore = container.querySelectorAll('.usa-date-picker__calendar__date').length;
+    expect(daysBefore).toBeGreaterThan(0); // Sanity: calendar rendered cells
+
+    // Change helpText — unrelated to calendar state
+    rerender(
+      <SfGpsDsUsGovProvider assetsBasePath="/test-assets">
+        <DatePicker label="Date" value="2025-03-15" onChange={() => {}} helpText="Hint" />
+      </SfGpsDsUsGovProvider>
+    );
+
+    const daysAfter = container.querySelectorAll('.usa-date-picker__calendar__date').length;
+    expect(daysAfter).toBe(daysBefore);
+  });
+});

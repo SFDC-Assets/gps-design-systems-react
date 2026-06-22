@@ -76,46 +76,45 @@ describe('OntarioCriticalAlert — Rendering', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Security — HTML sanitization (body prop)
+// Security — HTML sanitization (content prop)
 // ---------------------------------------------------------------------------
 describe('OntarioCriticalAlert — Security', () => {
   it('sanitizes string content via safeHtml — strips <script> tags', () => {
-    render(<OntarioCriticalAlert body='<script>alert(1)</script>Safe text' />);
+    render(<OntarioCriticalAlert content='<script>alert(1)</script>Safe text' />);
     const el = screen.getByTestId('mock-ontariocriticalalert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('<script');
   });
 
   it('strips event handler attributes from content', () => {
-    render(<OntarioCriticalAlert body='<img src="x" onerror="alert(1)">' />);
+    render(<OntarioCriticalAlert content='<img src="x" onerror="alert(1)">' />);
     const el = screen.getByTestId('mock-ontariocriticalalert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('onerror');
   });
 
   it('passes safe HTML string through', () => {
     const safe = '<strong>Service disruption</strong>: <a href="https://ontario.ca">details</a>';
-    render(<OntarioCriticalAlert body={safe} />);
+    render(<OntarioCriticalAlert content={safe} />);
     const el = screen.getByTestId('mock-ontariocriticalalert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).toContain('Service disruption');
     expect(forwarded).not.toContain('<script');
   });
 
-  it('passes HTMLElement content through unchanged', () => {
-    // Per SPEC SEC-1: HTMLElement values bypass safeHtml — the caller owns the DOM node.
-    // The wrapper only sanitizes string body values. Pass a plain string here to
-    // verify the pathway; HTMLElement is not a valid React prop for a Stencil component.
-    render(<OntarioCriticalAlert body="<strong>Plain string</strong>" />);
+  it('passes plain string content through sanitized', () => {
+    // Plain string with no HTML markup — safeHtml returns it unchanged.
+    render(<OntarioCriticalAlert content="<strong>Plain string</strong>" />);
     const el = screen.getByTestId('mock-ontariocriticalalert');
-    expect(el).toHaveAttribute('data-prop-body');
+    // The wrapper sanitizes and forwards as `content`, not `body`.
+    expect(el).toHaveAttribute('data-prop-content');
   });
 
   it('handles empty string content safely', () => {
-    render(<OntarioCriticalAlert body="" />);
+    render(<OntarioCriticalAlert content="" />);
     const el = screen.getByTestId('mock-ontariocriticalalert');
     // safeHtml returns '' for empty string; the wrapper forwards that
-    expect(el).toHaveAttribute('data-prop-body', '');
+    expect(el).toHaveAttribute('data-prop-content', '');
   });
 });
 
@@ -325,5 +324,44 @@ describe('OntarioCriticalAlert — OntarioContext smoke tests', () => {
   it('renders without errors when no OntarioProvider wraps component', () => {
     render(<OntarioCriticalAlert body="No provider" />);
     expect(screen.getByTestId('mock-ontariocriticalalert')).toBeInTheDocument();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// BUG: SEC-CRITICALALERT-1 — wrapper uses `props.body` but upstream prop is `content`
+// The upstream OntarioCriticalAlert has a single text prop named `content`.
+// The wrapper currently reads `props.body`, sanitizes it, and forwards it as
+// `body={...}` — a non-existent upstream prop. The user-supplied `content` prop
+// is spread unsanitized.
+//
+// These tests SHOULD FAIL until the wrapper is fixed.
+// ---------------------------------------------------------------------------
+describe('OntarioCriticalAlert — BUG SEC-CRITICALALERT-1 (content/body mismatch)', () => {
+  it('SHOULD NOT forward unsanitized content when content contains XSS', () => {
+    // When the caller passes `content` (the correct upstream prop), the wrapper
+    // must sanitize it before forwarding. Currently only `body` is sanitized.
+    render(<OntarioCriticalAlert content="<p>Alert</p><script>alert(1)</script>" />);
+    const el = screen.getByTestId('mock-ontariocriticalalert');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // BUG: data-prop-content currently contains the raw XSS payload because
+    // the wrapper spreads `content` without sanitizing it.
+    expect(forwarded).not.toContain('<script');
+  });
+
+  it('SHOULD NOT forward unsanitized onerror via content spread', () => {
+    render(<OntarioCriticalAlert content='<img src="x" onerror="alert(1)">' />);
+    const el = screen.getByTestId('mock-ontariocriticalalert');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // BUG: wrapper only sanitizes `body`, not `content`.
+    expect(forwarded).not.toContain('onerror');
+  });
+
+  it('SHOULD NOT forward a `body` prop to upstream (body is a ghost prop)', () => {
+    // After the fix, the wrapper must sanitize `content` and forward it as
+    // `content` — not write a `body` attribute to upstream.
+    render(<OntarioCriticalAlert content="System alert" />);
+    const el = screen.getByTestId('mock-ontariocriticalalert');
+    // BUG: currently data-prop-body is written even though upstream ignores it.
+    expect(el).not.toHaveAttribute('data-prop-body');
   });
 });

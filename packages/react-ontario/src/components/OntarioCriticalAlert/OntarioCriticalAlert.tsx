@@ -10,7 +10,9 @@ import { safeHtml } from '../../utils/safeHtml';
 export type OntarioCriticalAlertProps = ComponentProps<typeof _OntarioCriticalAlert>;
 
 export function OntarioCriticalAlert(props: OntarioCriticalAlertProps) {
-  const body = safeHtml(props.body ?? '').__html;
+  const content = typeof props.content === 'string'
+    ? safeHtml(props.content).__html
+    : props.content;
 
-  return <_OntarioCriticalAlert {...props} body={body} />;
+  return <_OntarioCriticalAlert {...props} content={content} />;
 }

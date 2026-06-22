@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>pronto_app</label>
+    <site>
+        <urlPathPrefix>prontoapp</urlPathPrefix>
+    </site>
+    <space>site/pronto_app1</space>
+</DigitalExperienceConfig>

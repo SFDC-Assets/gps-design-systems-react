@@ -36,6 +36,12 @@ packages/
     src/
       components/        83 gov-specific React components
 
+  react-ontario/         ← Ontario Design System package (@sfgps-ds/react-ontario)
+    src/
+      context/           OntarioContext.tsx (OntarioProvider — calls setAssetPath)
+      utils/             shared utilities
+      components/        33 ODS wrappers (Stencil web components)
+
 docs/                    All documentation — platform guides and design-system guides
 e2e/                     Playwright tests against local Vite fixture (no org required)
 showcase/                UIBundle showcase app for Salesforce React Experience Cloud
@@ -67,6 +73,7 @@ npm run test --workspaces --if-present                       # all packages
 npm run test --workspace=packages/react-uswds                # USWDS unit tests
 npm run test --workspace=packages/react-bridge               # bridge unit tests
 npm run test --workspace=packages/gov-components             # gov-components unit tests
+npm run test --workspace=packages/react-ontario              # Ontario unit tests
 npm run test:coverage --workspace=packages/react-uswds       # with coverage thresholds
 ```
 
@@ -108,7 +115,7 @@ sf org open --target-org BUILD
 ### Import rules
 - Import `@salesforce/agentforce-conversation-client` only from `src/agentforce.ts`, never from `src/index.ts`
 - Never import `@salesforce/apex/*`, `@salesforce/label/*`, `@salesforce/schema/*`, `@salesforce/user/*`, `@salesforce/client/*`, `@salesforce/featureFlag/*`, `@salesforce/customPermission/*`, `@salesforce/resourceUrl/*`, or `@salesforce/messageChannel/*` in any React source file — these are LWC compile-time virtual modules and cannot be resolved by npm or any bundler. ESLint rule SB-1 enforces this as a build error.
-- Never import `@sfgps-ds/react-uswds` or `@gov-ido/gov-components` from any file in `packages/react-bridge/`. ESLint rule PB-1 enforces this.
+- Never import `@sfgps-ds/react-uswds`, `@gov-ido/gov-components`, or `@sfgps-ds/react-ontario` from any file in `packages/react-bridge/`. ESLint rule PB-1 enforces this.
 - Never use `JSON.parse(JSON.stringify(` in `packages/react-bridge/`. Use `stripProxy()` instead. ESLint rule SER-2 enforces this.
 
 ---
@@ -121,13 +128,14 @@ sf org open --target-org BUILD
 - Export Agentforce-specific components from `packages/react-uswds/src/agentforce.ts` (not the main barrel)
 - Add platform-agnostic infrastructure (gateways, stores, hooks) to `packages/react-bridge/src/`
 - Add gov-specific components under `packages/gov-components/src/components/<ComponentName>/`
+- Add Ontario Design System components under `packages/react-ontario/src/components/<ComponentName>/`
 - Write Vitest tests alongside source in `src/**/__tests__/`
 - Write E2E tests in `e2e/tests/`
 
 ### Do not
 - Import `@salesforce/agentforce-conversation-client` from the main barrel (`index.ts`) — it belongs in `agentforce.ts` only
 - Import `@salesforce/` LWC virtual modules (`@salesforce/apex/*`, `@salesforce/label/*`, etc.) in any React file — LWC compile-time modules; use the gateway abstraction instead (ESLint SB-1)
-- Import `@sfgps-ds/react-uswds` or `@gov-ido/gov-components` from `packages/react-bridge/` — bridge is design-system-agnostic (ESLint PB-1)
+- Import `@sfgps-ds/react-uswds`, `@gov-ido/gov-components`, or `@sfgps-ds/react-ontario` from `packages/react-bridge/` — bridge is design-system-agnostic (ESLint PB-1)
 - Use `JSON.parse(JSON.stringify(` for LWC→React data crossing — use `stripProxy()` instead (ESLint SER-2)
 - Call `DOMPurify(window)` at module evaluation time
 - Use `document.activeElement` for focus management in React components
@@ -137,6 +145,19 @@ sf org open --target-org BUILD
 
 ## Known pre-existing issues
 - `safeHtml.test.ts` — all tests pass. If test `[SEC-1D]` regresses, the fix is the `afterSanitizeAttributes` hook in `getPurifier()` inside `src/utils/safeHtml.ts`.
+- `OntarioSummaryList` — upstream `@ongov/ontario-design-system-component-library-react` does not yet export `OntarioSummaryList`; 2 import tests in `packages/react-ontario` skip until the upstream ships the symbol.
+
+---
+
+## Ontario Design System (ODS) package architecture
+
+The `packages/react-ontario/` package wraps Stencil web components from `@ongov/ontario-design-system-component-library-react`.
+
+Key constraints:
+- **Shadow DOM rendering** — ODS components render inside shadow DOM. Playwright axe tests must use `disableRules` for shadow DOM label/list issues (upstream ODS behavior, not a local bug).
+- **OntarioProvider** — must wrap the component tree before any ODS component renders. It calls `setAssetPath` from `@stencil/core/loader` so Stencil can resolve icon and font assets at runtime. Never render ODS components outside an `OntarioProvider`.
+- **JSON prop sanitization** — ODS components accept complex props as JSON strings (arrays, objects). Use `useMemo` keyed on individual primitive values, not on the full props object, to avoid unnecessary re-serializations and infinite render loops.
+- **Package boundary** — `@sfgps-ds/react-ontario` is a design-system package; it must not be imported from `packages/react-bridge/` (ESLint PB-1).
 
 ---
 

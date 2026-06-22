@@ -11,8 +11,10 @@
   "dependencies": {
     "@gov-ido/gov-components": "*",
     "@hookform/resolvers": "^5.4.0",
+    "@ongov/ontario-design-system-global-styles": "*",
     "@salesforce/ui-bundle": "^1.134.4",
     "@sfgps-ds/react-bridge": "*",
+    "@sfgps-ds/react-ontario": "*",
     "@sfgps-ds/react-uswds": "*",
     "@uswds/uswds": "3.13.0",
     "dompurify": "^3.0.0",

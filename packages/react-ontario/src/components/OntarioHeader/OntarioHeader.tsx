@@ -5,6 +5,7 @@
  */
 import { OntarioHeader as _OntarioHeader } from '@ongov/ontario-design-system-component-library-react';
 import type { ComponentProps } from 'react';
+import { useMemo } from 'react';
 import { useOntario } from '../../context/OntarioContext';
 import { sanitizeHref } from '../../utils/sanitizeHref';
 
@@ -96,10 +97,22 @@ export function OntarioHeader(props: OntarioHeaderProps) {
 
   const language = props.language ?? contextLanguage;
 
-  const applicationHeaderInfo = sanitizeApplicationHeaderInfo(props.applicationHeaderInfo);
-  const languageToggleOptions = sanitizeLanguageToggleOptions(props.languageToggleOptions);
-  const menuItems = sanitizeMenuItemsArray(props.menuItems);
-  const signInMenuItems = sanitizeMenuItemsArray(props.signInMenuItems);
+  const applicationHeaderInfo = useMemo(
+    () => sanitizeApplicationHeaderInfo(props.applicationHeaderInfo),
+    [props.applicationHeaderInfo]
+  );
+  const languageToggleOptions = useMemo(
+    () => sanitizeLanguageToggleOptions(props.languageToggleOptions),
+    [props.languageToggleOptions]
+  );
+  const menuItems = useMemo(
+    () => sanitizeMenuItemsArray(props.menuItems),
+    [props.menuItems]
+  );
+  const signInMenuItems = useMemo(
+    () => sanitizeMenuItemsArray(props.signInMenuItems),
+    [props.signInMenuItems]
+  );
 
   return (
     <_OntarioHeader

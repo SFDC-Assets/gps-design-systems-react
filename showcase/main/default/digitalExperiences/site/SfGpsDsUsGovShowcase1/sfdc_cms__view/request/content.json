@@ -1,0 +1,71 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Submit a Request",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"c416538a-59f7-49be-b7bf-7a4b834dc7f9\",\"columns\":[{\"UUID\":\"ef983525-6862-48e4-8863-6fbc190eeab4\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { }
+              },
+              "definition" : "c:sfGpsDsUsGovShowcaseWizard",
+              "id" : "7b95416a-d8e2-44b8-9936-ea615446c5da",
+              "type" : "component"
+            } ],
+            "id" : "ef983525-6862-48e4-8863-6fbc190eeab4",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "c416538a-59f7-49be-b7bf-7a4b834dc7f9",
+          "type" : "component"
+        } ],
+        "id" : "c6a3e0f8-7441-4412-9487-750c1931a800",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "dxpStyle" : { },
+            "pageTitle" : "Submit a Request",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "8bb8fcd6-c692-4dcd-a86a-af18741380b5",
+          "type" : "component"
+        } ],
+        "id" : "87543b1c-ebfb-4143-9b9a-d4900f927e1d",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "452faeb7-5534-4213-8bf8-7f49a92005b4",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-request"
+  },
+  "urlName" : "request"
+}

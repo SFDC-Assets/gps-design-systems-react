@@ -2,10 +2,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { SfGpsDsUsGovProvider } from '@sfgps-ds/react-uswds';
+import { OntarioProvider } from '@sfgps-ds/react-ontario';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppConfigProvider, GatewayProvider, MockGateway } from '@sfgps-ds/react-bridge';
 import './uswds.min.css';
 import '@sfgps-ds/react-uswds/dist/styles.css';
+import '@ontario-theme-css';
 import { routes } from './routes';
 
 const sfdc = (globalThis as Record<string, unknown>)['SFDC_ENV'] as
@@ -18,6 +20,9 @@ const basename =
     : undefined;
 
 const assetsBasePath = sfdc?.assetsBasePath ?? '/uswds-assets';
+const ontarioAssetsBasePath = sfdc?.assetsBasePath
+  ? sfdc.assetsBasePath.replace(/uswds-assets\/?$/, 'ontario-assets')
+  : './ontario-assets';
 
 // In a deployed UIBundle, SFDC_ENV carries org context injected by the LWR host.
 // Here we map it into the AppConfig shape; fields default to safe values if absent.
@@ -47,7 +52,9 @@ createRoot(document.getElementById('root')!).render(
       <AppConfigProvider config={appConfig ?? {}}>
         <GatewayProvider gateway={devGateway}>
           <SfGpsDsUsGovProvider assetsBasePath={assetsBasePath}>
-            <RouterProvider router={router} />
+            <OntarioProvider assetsBasePath={ontarioAssetsBasePath}>
+              <RouterProvider router={router} />
+            </OntarioProvider>
           </SfGpsDsUsGovProvider>
         </GatewayProvider>
       </AppConfigProvider>

@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "components",
+  "contentBody" : {
+    "activeViewId" : "components",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-components",
+    "urlPrefix" : "components"
+  },
+  "urlName" : "components"
+}

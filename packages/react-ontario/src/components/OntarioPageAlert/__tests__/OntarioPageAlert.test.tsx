@@ -169,57 +169,57 @@ describe('OntarioPageAlert — Props', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Security — HTML sanitization (body prop)
+// Security — HTML sanitization (content prop)
 // ---------------------------------------------------------------------------
 describe('OntarioPageAlert — Security', () => {
   it('sanitizes content via safeHtml', () => {
-    render(<OntarioPageAlert body="<script>alert(1)</script>Safe text" />);
+    render(<OntarioPageAlert content="<script>alert(1)</script>Safe text" />);
     const el = screen.getByTestId('mock-ontariopagealert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('<script');
   });
 
   it('sanitizes javascript: href in content HTML', () => {
-    render(<OntarioPageAlert body='<a href="javascript:alert(1)">Click me</a>' />);
+    render(<OntarioPageAlert content='<a href="javascript:alert(1)">Click me</a>' />);
     const el = screen.getByTestId('mock-ontariopagealert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('javascript:');
   });
 
   it('passes safe HTML content through', () => {
     const safe = '<strong>Important</strong>: <a href="https://ontario.ca">details</a>';
-    render(<OntarioPageAlert body={safe} />);
+    render(<OntarioPageAlert content={safe} />);
     const el = screen.getByTestId('mock-ontariopagealert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).toContain('Important');
     expect(forwarded).not.toContain('<script');
   });
 
   it('handles empty content safely', () => {
-    render(<OntarioPageAlert body="" />);
+    render(<OntarioPageAlert content="" />);
     const el = screen.getByTestId('mock-ontariopagealert');
     // safeHtml('') returns '' — the wrapper forwards the empty string
-    expect(el).toHaveAttribute('data-prop-body', '');
+    expect(el).toHaveAttribute('data-prop-content', '');
   });
 
   it('strips onfocus attribute from content HTML', () => {
-    render(<OntarioPageAlert body='<a href="#" onfocus="alert(1)">Link</a>' />);
+    render(<OntarioPageAlert content='<a href="#" onfocus="alert(1)">Link</a>' />);
     const el = screen.getByTestId('mock-ontariopagealert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('onfocus');
   });
 
   it('strips onkeydown attribute from content HTML', () => {
-    render(<OntarioPageAlert body='<input onkeydown="alert(1)" />' />);
+    render(<OntarioPageAlert content='<input onkeydown="alert(1)" />' />);
     const el = screen.getByTestId('mock-ontariopagealert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('onkeydown');
   });
 
-  it('strips onerror attribute from body prop', () => {
-    render(<OntarioPageAlert body='<img src="x" onerror="alert(1)">' />);
+  it('strips onerror attribute from content prop', () => {
+    render(<OntarioPageAlert content='<img src="x" onerror="alert(1)">' />);
     const el = screen.getByTestId('mock-ontariopagealert');
-    const forwarded = el.getAttribute('data-prop-body') ?? '';
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
     expect(forwarded).not.toContain('onerror');
   });
 });
@@ -484,5 +484,55 @@ describe('OntarioPageAlert — OntarioContext smoke tests', () => {
   it('renders without errors when no OntarioProvider wraps component', () => {
     render(<OntarioPageAlert body="No provider" />);
     expect(screen.getByTestId('mock-ontariopagealert')).toBeInTheDocument();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// BUG: SEC-PAGEALERT-1 — wrapper uses `props.body` but upstream prop is `content`
+// The upstream OntarioPageAlert has props `content` (text) and `heading` (string).
+// The wrapper currently reads `props.body`, sanitizes it, and forwards it as
+// `body={...}` — a non-existent upstream prop. The user-supplied `content` prop
+// is spread unsanitized. The `header` prop alias also does not exist upstream;
+// the real prop is `heading`.
+//
+// These tests SHOULD FAIL until the wrapper is fixed.
+// ---------------------------------------------------------------------------
+describe('OntarioPageAlert — BUG SEC-PAGEALERT-1 (content/body mismatch)', () => {
+  it('SHOULD NOT forward unsanitized content when content contains XSS', () => {
+    // When the caller passes `content` (the correct upstream prop), the wrapper
+    // must sanitize it before forwarding. Currently the wrapper only sanitizes
+    // `body`, so `content` goes through the spread unmodified.
+    render(<OntarioPageAlert content="<p>Text</p><script>alert(1)</script>" />);
+    const el = screen.getByTestId('mock-ontariopagealert');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // BUG: data-prop-content currently contains the raw XSS payload.
+    expect(forwarded).not.toContain('<script');
+  });
+
+  it('SHOULD NOT forward unsanitized onerror via content spread', () => {
+    render(<OntarioPageAlert content='<img src="x" onerror="alert(1)">' />);
+    const el = screen.getByTestId('mock-ontariopagealert');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // BUG: wrapper only sanitizes `body`, not `content`.
+    expect(forwarded).not.toContain('onerror');
+  });
+
+  it('SHOULD forward `content` sanitized to the upstream `content` prop', () => {
+    // After the fix: wrapper sanitizes `content` and forwards it as `content`.
+    render(<OntarioPageAlert content="<p>Safe paragraph</p>" />);
+    const el = screen.getByTestId('mock-ontariopagealert');
+    const forwarded = el.getAttribute('data-prop-content') ?? '';
+    // Currently this passes unsanitized — but once the fix is in, content must
+    // still contain the safe text.
+    expect(forwarded).toContain('Safe paragraph');
+  });
+
+  it('SHOULD NOT forward a `body` prop to upstream (body is a ghost prop)', () => {
+    // After the fix, the wrapper must not forward `body` to the upstream component
+    // at all. Currently it always writes `body={sanitizedValue}`.
+    render(<OntarioPageAlert content="Hello" />);
+    const el = screen.getByTestId('mock-ontariopagealert');
+    // BUG: currently data-prop-body is set even when no `body` prop was given.
+    expect(el).not.toHaveAttribute('data-prop-body');
   });
 });

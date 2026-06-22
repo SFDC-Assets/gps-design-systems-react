@@ -60,7 +60,7 @@ export function Popover({
     }
     window.addEventListener('mousedown', handlePointerDown);
     return () => window.removeEventListener('mousedown', handlePointerDown);
-  });
+  }, [open]);
 
   // Close on Escape (LWS-001: window not document)
   useEffect(() => {
@@ -70,7 +70,7 @@ export function Popover({
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  });
+  }, [open]);
 
   const triggerEl = isValidElement(trigger)
     ? cloneElement(trigger as React.ReactElement<Record<string, unknown>>, {

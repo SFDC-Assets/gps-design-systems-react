@@ -11,6 +11,9 @@ import { resolve } from 'path';
 import { describe, it, expect, vi } from 'vitest';
 import { OntarioProvider } from '../../../context/OntarioContext';
 import { OntarioRadioButtons } from '../OntarioRadioButtons';
+// Import the mocked upstream component so we can inspect call args in bug tests.
+// vi.mock is hoisted above imports so this resolves to the mock, not the real package.
+import { OntarioRadioButtons as _UpstreamRadioButtons } from '@ongov/ontario-design-system-component-library-react';
 
 // ---------------------------------------------------------------------------
 // Mock the upstream Stencil-based Ontario DS React bindings.
@@ -695,5 +698,49 @@ describe('OntarioRadioButtons — Controlled State', () => {
       <OntarioRadioButtons name="field" options={SAMPLE_OPTIONS} value="opt1" />,
     );
     expect(getMock(container)).toHaveAttribute('data-prop-value', 'opt1');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// BUG: WRAP-RADIO-1 — `radioOnChange` / `onRadioChange` are not upstream props.
+// The upstream OntarioRadioButtons has no `radioOnChange` prop; the DOM-change
+// handler is `customOnChange`. The wrapper currently assigns the non-existent
+// alias, so the ghost prop leaks into every render and the real upstream
+// change-notification path is never explicitly wired (it only works by
+// coincidence because `customOnChange` also travels through the spread).
+//
+// SC 4.1.2(iii) requires value-change notifications to reach assistive tech.
+// A ghost prop assignment to a non-existent key is silent — but it signals a
+// contract break with the upstream that must be fixed explicitly.
+//
+// These tests SHOULD FAIL until the wrapper is fixed to remove the
+// `radioOnChange` assignment and rely solely on the spread for `customOnChange`.
+// ---------------------------------------------------------------------------
+describe('OntarioRadioButtons — BUG WRAP-RADIO-1 (radioOnChange ghost prop)', () => {
+  it('SHOULD NOT write radioOnChange onto the upstream props object', () => {
+    // After the fix the wrapper must not explicitly set `radioOnChange`.
+    // We inspect the upstream mock's received props to verify the ghost prop
+    // is absent.
+    const UpstreamMock = vi.mocked(_UpstreamRadioButtons) as ReturnType<typeof vi.fn>;
+    UpstreamMock.mockClear();
+    const { container } = render(
+      <OntarioRadioButtons name="field" options={SAMPLE_OPTIONS} />,
+    );
+    expect(getMock(container)).toBeInTheDocument();
+    const lastCallProps = UpstreamMock.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    // BUG: currently `radioOnChange` key is always present (set to undefined).
+    expect(lastCallProps).not.toHaveProperty('radioOnChange');
+  });
+
+  it('SHOULD forward customOnChange to the upstream props object', () => {
+    const handler = vi.fn();
+    const UpstreamMock = vi.mocked(_UpstreamRadioButtons) as ReturnType<typeof vi.fn>;
+    UpstreamMock.mockClear();
+    render(
+      <OntarioRadioButtons name="field" options={SAMPLE_OPTIONS} customOnChange={handler} />,
+    );
+    const lastCallProps = UpstreamMock.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    // The upstream must receive the handler under the correct `customOnChange` key.
+    expect(lastCallProps).toHaveProperty('customOnChange', handler);
   });
 });

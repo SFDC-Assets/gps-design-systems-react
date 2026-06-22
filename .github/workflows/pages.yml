@@ -31,20 +31,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build packages (react-uswds + gov-components)
+      - name: Build packages (react-uswds + gov-components + react-ontario)
         run: npm run build
 
       - name: Build component-lab
         env:
-          # Sub-path that GitHub Pages serves this repo under.
-          # Change to / if using a custom domain or org/user Pages site.
           COMPONENT_LAB_BASE: /gps-design-systems-react/
         run: npm run build --workspace=apps/component-lab
+
+      - name: Build ontario-lab
+        env:
+          ONTARIO_LAB_BASE: /gps-design-systems-react/ontario-lab/
+        run: npm run build --workspace=apps/ontario-lab
+
+      - name: Merge sites into a single artifact
+        run: |
+          mkdir -p _site
+          cp -r apps/component-lab/dist/. _site/
+          mkdir -p _site/ontario-lab
+          cp -r apps/ontario-lab/dist/. _site/ontario-lab/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: apps/component-lab/dist
+          path: _site
 
   deploy:
     name: Deploy to GitHub Pages

@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "config",
+  "contentBody" : {
+    "activeViewId" : "config",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-config",
+    "urlPrefix" : "config"
+  },
+  "urlName" : "config"
+}

@@ -2,6 +2,7 @@
 import {
   useState,
   useId,
+  useMemo,
   useRef,
   useCallback,
   useImperativeHandle,
@@ -143,17 +144,17 @@ export const DatePicker = forwardRef<DatePickerHandle, DatePickerProps>(
     const daysShort: string[] = t('datepicker.days.short', { returnObjects: true }) as string[];
     const daysFull: string[] = t('datepicker.days.long', { returnObjects: true }) as string[];
 
-    // Derive locale-aware helpers using the Intl API.
-    // These are memoised cheaply by JS engine since the locale string rarely changes.
-    const localeMonthNames: string[] = Array.from({ length: 12 }, (_, i) =>
-      new Intl.DateTimeFormat(userLocale, { month: 'long' }).format(
-        new Date(2000, i, 1)
-      )
+    const localeMonthNames = useMemo(
+      () =>
+        Array.from({ length: 12 }, (_, i) =>
+          new Intl.DateTimeFormat(userLocale, { month: 'long' }).format(
+            new Date(2000, i, 1)
+          )
+        ),
+      [userLocale]
     );
 
-    // Produce a locale-appropriate placeholder by formatting a known date and
-    // replacing each numeric part with its position label.
-    const localePlaceholder = (() => {
+    const localePlaceholder = useMemo(() => {
       const parts = new Intl.DateTimeFormat(userLocale, {
         month: '2-digit',
         day: '2-digit',
@@ -167,7 +168,7 @@ export const DatePicker = forwardRef<DatePickerHandle, DatePickerProps>(
           return p.value;
         })
         .join('');
-    })();
+    }, [userLocale]);
 
     const today = todayDate();
     const selectedDate = parseISO(valueProp);
@@ -525,30 +526,44 @@ export const DatePicker = forwardRef<DatePickerHandle, DatePickerProps>(
       viewMonth === 11 ? 0 : viewMonth + 1
     );
 
-    const weeks = calendarOpen && view === 'day' ? buildWeeks() : [];
+    const weeks = useMemo(
+      () => (calendarOpen && view === 'day' ? buildWeeks() : []),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [calendarOpen, view, viewYear, viewMonth, selectedDate, minDate, maxDate, userLocale]
+    );
 
-    const yearCells = Array.from({ length: YEAR_PAGE_SIZE }, (_, i) => {
-      const year = yearPageStart + i;
-      return {
-        year,
-        isSelected: selectedDate
-          ? selectedDate.getFullYear() === year
-          : viewYear === year,
-        isDisabled: isYearDisabled(year),
-        isFocused: viewYear === year,
-      };
-    });
+    const yearCells = useMemo(
+      () =>
+        Array.from({ length: YEAR_PAGE_SIZE }, (_, i) => {
+          const year = yearPageStart + i;
+          return {
+            year,
+            isSelected: selectedDate
+              ? selectedDate.getFullYear() === year
+              : viewYear === year,
+            isDisabled: isYearDisabled(year),
+            isFocused: viewYear === year,
+          };
+        }),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [yearPageStart, selectedDate, viewYear, minDate, maxDate]
+    );
 
-    const monthCells = localeMonthNames.map((name, idx) => ({
-      idx,
-      label: name,
-      isSelected: selectedDate
-        ? selectedDate.getMonth() === idx &&
-          selectedDate.getFullYear() === viewYear
-        : viewMonth === idx,
-      isDisabled: isMonthDisabled(viewYear, idx),
-      isFocused: viewMonth === idx,
-    }));
+    const monthCells = useMemo(
+      () =>
+        localeMonthNames.map((name, idx) => ({
+          idx,
+          label: name,
+          isSelected: selectedDate
+            ? selectedDate.getMonth() === idx &&
+              selectedDate.getFullYear() === viewYear
+            : viewMonth === idx,
+          isDisabled: isMonthDisabled(viewYear, idx),
+          isFocused: viewMonth === idx,
+        })),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [localeMonthNames, selectedDate, viewYear, viewMonth, minDate, maxDate]
+    );
 
     // ── Render ─────────────────────────────────────────────────────────────────
 

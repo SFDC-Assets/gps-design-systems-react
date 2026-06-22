@@ -2,6 +2,7 @@
 import {
   useState,
   useId,
+  useMemo,
   useRef,
   useImperativeHandle,
   forwardRef,
@@ -101,9 +102,10 @@ export const ComboBox = forwardRef<ComboBoxHandle, ComboBoxProps>(
     // Guards against LWS proxy membrane failures on relatedTarget.closest().
     const isSelectingRef = useRef(false);
 
-    const filteredOptions = disableFiltering
-      ? optionsProp
-      : filterOptions(optionsProp, inputValue);
+    const filteredOptions = useMemo(
+      () => (disableFiltering ? optionsProp : filterOptions(optionsProp, inputValue)),
+      [disableFiltering, optionsProp, inputValue]
+    );
 
     const selectedLabel =
       optionsProp.find((o) => o.value === valueProp)?.label ?? '';

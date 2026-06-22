@@ -14,7 +14,5 @@ export function OntarioTextarea(props: OntarioTextareaProps) {
 
   const language = props.language ?? contextLanguage;
 
-  const textareaOnChange = props.textareaOnChange ?? props.onTextareaChange;
-
-  return <_OntarioTextarea {...props} language={language} textareaOnChange={textareaOnChange} />;
+  return <_OntarioTextarea {...props} language={language} />;
 }

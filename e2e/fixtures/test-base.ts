@@ -5,7 +5,10 @@ interface CheckA11yOptions {
   disableRules?: string[];
 }
 
-export const test = base.extend<{ checkA11y: (opts?: CheckA11yOptions) => Promise<void> }>({
+export const test = base.extend<{
+  checkA11y: (opts?: CheckA11yOptions) => Promise<void>;
+  checkA11yFull: (opts?: CheckA11yOptions) => Promise<void>;
+}>({
   page: async ({ page }, use) => {
     const errors: string[] = [];
 
@@ -35,10 +38,13 @@ export const test = base.extend<{ checkA11y: (opts?: CheckA11yOptions) => Promis
 
   checkA11y: async ({ page }, use) => {
     await use(async (opts?: CheckA11yOptions) => {
-      // Wait for React to finish rendering — the fixture app always
-      // renders a <main id="main-content"> so this is the readiness signal.
-      await page.waitForSelector('main#main-content', { timeout: 5000 }).catch(() => {
-        // Some pages don't use main-content; fall back to any visible content.
+      // Wait for the page h1, which guarantees React's lazy chunk has loaded
+      // and the route component has rendered its content. This is important
+      // for React.lazy routes where main#main-content appears before the
+      // page component's children are hydrated.
+      await page.waitForSelector('main#main-content h1', { timeout: 8000 }).catch(() => {
+        // Fallback for pages that legitimately have no h1.
+        return page.waitForSelector('main#main-content', { timeout: 2000 }).catch(() => {});
       });
 
       const disableRules = ['color-contrast', ...(opts?.disableRules ?? [])];
@@ -50,6 +56,35 @@ export const test = base.extend<{ checkA11y: (opts?: CheckA11yOptions) => Promis
         .disableRules(disableRules)
         // Exclude Playwright's own error overlay from the scan.
         .exclude('.playwright-error-overlay, pw-error-overlay')
+        .analyze();
+
+      const violations = results.violations;
+      if (violations.length > 0) {
+        const summary = violations
+          .map((v) =>
+            `[${v.impact}] ${v.id}: ${v.description}\n` +
+            v.nodes.slice(0, 2).map((n) => `  • ${n.html}`).join('\n')
+          )
+          .join('\n\n');
+        throw new Error(`${violations.length} axe violation(s):\n\n${summary}`);
+      }
+    });
+  },
+
+  checkA11yFull: async ({ page }, use) => {
+    await use(async (opts?: CheckA11yOptions) => {
+      await page.waitForSelector('main#main-content h1', { timeout: 8000 }).catch(() => {
+        return page.waitForSelector('main#main-content', { timeout: 2000 }).catch(() => {});
+      });
+
+      const disableRules = opts?.disableRules ?? [];
+
+      const results = await new AxeBuilder({ page })
+        .disableRules(disableRules)
+        .exclude('.playwright-error-overlay, pw-error-overlay')
+        // Scope to main content — excludes the showcase shell nav which
+        // has no ODS obligation.
+        .include('main#main-content')
         .analyze();
 
       const violations = results.violations;
