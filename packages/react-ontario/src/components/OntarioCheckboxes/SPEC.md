@@ -168,17 +168,29 @@ The component must expose standard HTML5 validation methods via `forwardRef` so 
 - **VALUE-PRIORITY**: When the `value` prop is supplied it is authoritative. Per-option `checked` flags serve as the initial state only when `value` is absent. Values in the `value` array that have no matching option are silently dropped by the upstream component and a `console.warn` is emitted.
 - **EVENT-MAP**: The upstream component emits two events on a checkbox change: (1) a host `change` DOM event with `detail: { value: string[] }` representing the full current selection, and (2) a custom `checkboxOnChange` event with `detail: { checked: boolean, id: string, value: string }` for the individual checkbox that changed. The React wrapper must map the `onCheckboxOnChange` prop to the `checkboxOnChange` event listener.
 
+## i18n Context Contract
+
+In a Salesforce UIBundle architecture the active locale is provided by `OntarioProvider` (or an equivalent global context such as `AppConfigProvider`), not passed per-component. The `language` prop must follow the **prop-override pattern**: read the active language from the global `OntarioContext` first, and allow an explicit `language` prop to override it.
+
+| # | Constraint | Test(s) | Execution Tier |
+|---|---|---|---|
+| 1 | When `language` is omitted, the component reads the active language from `OntarioContext` (provided by `OntarioProvider`) | `it("reads language from OntarioContext when language prop is omitted")` | Unit |
+| 2 | When `language` is explicitly provided, it overrides the value supplied by `OntarioContext` | `it("explicit language prop overrides OntarioContext value")` | Unit |
+| 3 | Two components rendered inside the same `OntarioProvider` with no `language` prop both reflect the same context language | `it("both components reflect context language when no language prop is set")` | Unit |
+
 ## Testing Matrix
 
-| Constraint | Category | Applicable | Test Required |
-|---|---|---|---|
-| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
-| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
-| Proxy `activeElement` safe | LWS · Focus | false | N/A |
-| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
-| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
-| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
-| `forwardRef` validity handle | AODA · Form | true | `it("ref.checkValidity() returns false when invalid")` |
-| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
-| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
-| Controlled state only | Platform · Form | true | `it("does not update displayed value unless the value prop changes")` |
+| Constraint | Category | Applicable | Test Required | Execution Tier |
+|---|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` | Unit |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component | — |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A | — |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling | — |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` | Unit |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` | Unit |
+| `forwardRef` validity handle | AODA · Form | true | `it("ref.checkValidity() returns false when invalid")` | Unit |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` | Unit (static analysis) |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props | — |
+| Controlled state only | Platform · Form | true | `it("does not update displayed value unless the value prop changes")` | Unit |
+| Language read from OntarioContext when prop omitted | i18n | Yes | `it("reads language from OntarioContext when language prop is omitted")` | Unit |
+| Explicit language prop overrides context | i18n | Yes | `it("explicit language prop overrides OntarioContext value")` | Unit |

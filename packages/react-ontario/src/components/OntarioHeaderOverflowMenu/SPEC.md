@@ -93,6 +93,34 @@ As a user on a narrow viewport in an Ontario government application, I want to a
 | 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
 | 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
 
+### Portal Prohibition
+
+LWS strictly monitors DOM mutations on `document.body` outside the component's assigned Locker root. `ReactDOM.createPortal(..., document.body)` is **prohibited** for floating panels in this component. Any floating layer (dropdown, nav drawer, submenu) must be rendered inline in the component tree using `position: fixed` or `position: absolute` CSS, not as a portal.
+
+| # | Constraint | Test(s) | Execution Tier |
+|---|---|---|---|
+| 1 | The component source contains no `ReactDOM.createPortal` call targeting `document.body` | `it("renders floating panel without a createPortal call (static analysis)")` | Unit (static analysis) |
+| 2 | With the floating panel open, the component mounts without triggering LWS `document.body` mutation errors in the Salesforce sandbox | `it("renders floating panel without throwing LWS document.body mutation errors")` | **E2E (Playwright)** |
+
+### Z-Index Contract
+
+Salesforce Experience Cloud injects global platform elements (App Launcher, User Profile dropdown) with z-index values of 9000–9999. Floating panels in this component must render above these elements using a named design token.
+
+| # | Constraint | Test(s) | Execution Tier |
+|---|---|---|---|
+| 1 | The floating panel container applies the designated z-index design token (e.g. `var(--ods-z-index-overlay)` or a documented constant > 9999) | `it("applies the designated z-index token to the floating panel container")` | Unit |
+| 2 | The floating panel is confirmed to stack above Salesforce platform-injected header elements in the sandbox | `it("floating panel stacks above Salesforce platform header elements")` | **E2E (Playwright)** |
+
+### Focus Trapping
+
+When the floating menu or panel is open, Tab/Shift+Tab keyboard navigation must not escape to elements outside it. LWS re-targets events across namespace boundaries, so a visually blocking overlay alone is insufficient — an explicit focus trap is required.
+
+| # | Constraint | Test(s) | Execution Tier |
+|---|---|---|---|
+| 1 | When the menu or panel is open, Tab keypress does not move focus to an element outside the panel | `it("Tab does not escape the open panel to background content")` | Unit |
+| 2 | When the menu or panel is open, Shift+Tab at the first focusable element wraps to the last, not to background content | `it("Shift+Tab wraps within the panel when at the first focusable element")` | Unit |
+| 3 | Tab navigation is confirmed to be trapped within the panel in the Salesforce LWS event sandbox | `it("keyboard Tab stays within the open panel through LWS event proxy")` | **E2E (Playwright)** |
+
 ## Accessibility Contract (AODA)
 
 ### ID Uniqueness
@@ -129,18 +157,36 @@ As a user on a narrow viewport in an Ontario government application, I want to a
 - **SEC-2**: `menuItems[*].href` and all nested child `href` values are URL props that must be sanitized via `sanitizeHref()`. The wrapper parses any JSON string, sanitizes all `href` values recursively, then re-serializes before forwarding to the upstream component.
 - **WRAP-1**: All non-URL props forwarded unchanged, including `menuItems[*].onClickHandler` function references.
 
+## i18n Context Contract
+
+In a Salesforce UIBundle architecture the active locale is provided by `OntarioProvider` (or an equivalent global context such as `AppConfigProvider`), not passed per-component. The `language` prop must follow the **prop-override pattern**: read the active language from the global `OntarioContext` first, and allow an explicit `language` prop to override it.
+
+| # | Constraint | Test(s) | Execution Tier |
+|---|---|---|---|
+| 1 | When `language` is omitted, the component reads the active language from `OntarioContext` (provided by `OntarioProvider`) | `it("reads language from OntarioContext when language prop is omitted")` | Unit |
+| 2 | When `language` is explicitly provided, it overrides the value supplied by `OntarioContext` | `it("explicit language prop overrides OntarioContext value")` | Unit |
+| 3 | Two components rendered inside the same `OntarioProvider` with no `language` prop both reflect the same context language | `it("both components reflect context language when no language prop is set")` | Unit |
+
 ## Testing Matrix
 
-| Constraint | Category | Applicable | Test Required |
-|---|---|---|---|
-| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
-| Programmatic focus via `queueMicrotask` | LWS · Focus | Yes | `it("programmatic focus uses queueMicrotask not setTimeout")` |
-| Proxy `activeElement` safe | LWS · Focus | Yes | `it("handles proxy or disconnected activeElement without crashing")` |
-| Focus restored to explicit trigger on close | LWS · Focus | Yes | `it("restores focus to the explicit trigger element on close")` |
-| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | No | N/A — no complex blur handling |
-| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
-| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
-| `forwardRef` validity handle | AODA · Form | No | N/A — not a form input |
-| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
-| Lazy DOMPurify init | Platform · Security | No | N/A — no HTML content props |
-| Controlled state only | Platform · Form | No | N/A — not a form input |
+| Constraint | Category | Applicable | Test Required | Execution Tier |
+|---|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` | Unit |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | Yes | `it("programmatic focus uses queueMicrotask not setTimeout")` | Unit |
+| Proxy `activeElement` safe | LWS · Focus | Yes | `it("handles proxy or disconnected activeElement without crashing")` | Unit |
+| Focus restored to explicit trigger on close | LWS · Focus | Yes | `it("restores focus to the explicit trigger element on close")` | Unit |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | No | N/A — no complex blur handling | — |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` | Unit |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` | Unit |
+| `forwardRef` validity handle | AODA · Form | No | N/A — not a form input | — |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` | Unit (static analysis) |
+| Lazy DOMPurify init | Platform · Security | No | N/A — no HTML content props | — |
+| Controlled state only | Platform · Form | No | N/A — not a form input | — |
+| Language read from OntarioContext when prop omitted | i18n | Yes | `it("reads language from OntarioContext when language prop is omitted")` | Unit |
+| Explicit language prop overrides context | i18n | Yes | `it("explicit language prop overrides OntarioContext value")` | Unit |
+| No createPortal to document.body | LWS · Portal | Yes | `it("renders floating panel without a createPortal call (static analysis)")` | Unit (static analysis) |
+| Floating panel mounts without LWS body-mutation errors | LWS · Portal | Yes | `it("renders floating panel without throwing LWS document.body mutation errors")` | **E2E (Playwright)** |
+| Z-index token applied to floating panel | LWS · Z-Index | Yes | `it("applies the designated z-index token to the floating panel container")` | Unit |
+| Floating panel stacks above Salesforce platform UI | LWS · Z-Index | Yes | `it("floating panel stacks above Salesforce platform header elements")` | **E2E (Playwright)** |
+| Focus trapped within open panel | LWS · Focus Trap | Yes | `it("Tab does not escape the open panel to background content")` | Unit |
+| Tab stays within panel through LWS event proxy | LWS · Focus Trap | Yes | `it("keyboard Tab stays within the open panel through LWS event proxy")` | **E2E (Playwright)** |

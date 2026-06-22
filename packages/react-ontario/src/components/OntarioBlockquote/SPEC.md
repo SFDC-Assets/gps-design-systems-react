@@ -87,15 +87,15 @@ As a user reading an Ontario government page, I want quoted text from an externa
 
 ## Testing Matrix
 
-| Constraint | Category | Applicable | Test Required |
-|---|---|---|---|
-| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
-| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
-| Proxy `activeElement` safe | LWS · Focus | false | N/A |
-| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
-| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
-| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
-| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
-| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
-| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
-| Controlled state only | Platform · Form | false | N/A — not a form input |
+| Constraint | Category | Applicable | Test Required | Execution Tier |
+|---|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` | Unit |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component | — |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A | — |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling | — |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` | Unit |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` | Unit |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input | — |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` | Unit (static analysis) |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props | — |
+| Controlled state only | Platform · Form | false | N/A — not a form input | — |

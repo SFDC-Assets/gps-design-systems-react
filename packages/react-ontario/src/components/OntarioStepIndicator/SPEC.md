@@ -115,17 +115,29 @@ As a user completing a multi-step Ontario government process, I want to see whic
 - **MODE-1**: The component has two display modes — step mode (`currentStep` + `numberOfSteps`) and percentage mode (`percentageComplete`). When `percentageComplete` is provided alongside step props, the upstream component selects percentage mode and emits a console warning; the wrapper forwards all props and does not suppress warnings.
 - **BACK-1**: Back element renders as `<a>` when `backButtonUrl` is set, as `<button>` when only `customOnClick` is set. When both are provided the upstream prefers `<a>` and warns; the wrapper must not suppress `customOnClick` forwarding but must still sanitize `backButtonUrl`.
 
+## i18n Context Contract
+
+In a Salesforce UIBundle architecture the active locale is provided by `OntarioProvider` (or an equivalent global context such as `AppConfigProvider`), not passed per-component. The `language` prop must follow the **prop-override pattern**: read the active language from the global `OntarioContext` first, and allow an explicit `language` prop to override it.
+
+| # | Constraint | Test(s) | Execution Tier |
+|---|---|---|---|
+| 1 | When `language` is omitted, the component reads the active language from `OntarioContext` (provided by `OntarioProvider`) | `it("reads language from OntarioContext when language prop is omitted")` | Unit |
+| 2 | When `language` is explicitly provided, it overrides the value supplied by `OntarioContext` | `it("explicit language prop overrides OntarioContext value")` | Unit |
+| 3 | Two components rendered inside the same `OntarioProvider` with no `language` prop both reflect the same context language | `it("both components reflect context language when no language prop is set")` | Unit |
+
 ## Testing Matrix
 
-| Constraint | Category | Applicable | Test Required |
-|---|---|---|---|
-| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
-| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
-| Proxy `activeElement` safe | LWS · Focus | false | N/A |
-| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
-| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
-| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
-| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
-| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
-| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
-| Controlled state only | Platform · Form | false | N/A — not a form input |
+| Constraint | Category | Applicable | Test Required | Execution Tier |
+|---|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` | Unit |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component | — |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A | — |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling | — |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` | Unit |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` | Unit |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input | — |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` | Unit (static analysis) |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props | — |
+| Controlled state only | Platform · Form | false | N/A — not a form input | — |
+| Language read from OntarioContext when prop omitted | i18n | Yes | `it("reads language from OntarioContext when language prop is omitted")` | Unit |
+| Explicit language prop overrides context | i18n | Yes | `it("explicit language prop overrides OntarioContext value")` | Unit |
