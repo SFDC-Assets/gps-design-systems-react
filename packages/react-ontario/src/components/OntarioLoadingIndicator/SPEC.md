@@ -73,7 +73,45 @@ As a user waiting for an asynchronous operation to complete in an Ontario govern
 |---|---|---|
 | 1 | Any programmatic focus call uses `queueMicrotask` rather than `setTimeout`, so focus shifts happen in the same JavaScript turn | `it("programmatic focus uses queueMicrotask not setTimeout")` |
 | 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
-| 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
+| 3 | When the overlay closes (`isLoading` transitions to `false`), focus is restored to the trigger element passed explicitly via prop or ref — not retrieved from `document.activeElement` at close time | `it("restores focus to the explicit trigger element on close")` |
+
+### Portal Prohibition
+
+LWS strictly monitors DOM mutations on `document.body` outside the component's assigned Locker root. `ReactDOM.createPortal(..., document.body)` is therefore **prohibited** for this component. The full-screen overlay must be rendered inline in the component tree using CSS `position: fixed` rather than as a portal.
+
+| # | Constraint | Test(s) | Tier |
+|---|---|---|---|
+| 1 | The overlay is rendered inline in the component tree — no `ReactDOM.createPortal` call exists in the component source | `it("renders full-screen overlay without a createPortal call (static analysis)")` | Unit |
+| 2 | With `type='page'` and `fullScreenOverlay=true`, the component mounts without triggering LWS `document.body` mutation errors in the Salesforce sandbox | `it("renders full-screen overlay without throwing LWS document.body mutation errors")` | **E2E (Playwright)** |
+
+### Z-Index Contract
+
+Salesforce Experience Cloud injects global platform elements (App Launcher, User Profile dropdown) with z-index values of 9000–9999. A page-level loading overlay must render above these elements.
+
+| # | Constraint | Test(s) | Tier |
+|---|---|---|---|
+| 1 | The overlay container element applies the designated maximum z-index design token (e.g. `var(--ods-z-index-overlay-max)` or a documented numeric constant greater than 9999) | `it("applies the designated maximum z-index token to the overlay container")` | Unit |
+| 2 | The overlay container is confirmed to visually stack above platform-injected headers in the Salesforce environment | `it("overlay stacks above Salesforce platform header elements")` | **E2E (Playwright)** |
+
+### Focus Trapping
+
+When `type='page'` and `fullScreenOverlay=true`, Tab/Shift+Tab keyboard navigation must not reach elements behind the overlay. LWS re-targets events across namespace boundaries, so a transparent blocking `<div>` alone is not sufficient — an explicit focus trap or `aria-hidden` on the background is required.
+
+| # | Constraint | Test(s) | Tier |
+|---|---|---|---|
+| 1 | When `fullScreenOverlay=true`, Tab keypress does not move focus to an element behind the overlay | `it("traps focus or prevents keyboard navigation to background elements when fullScreenOverlay is true")` | Unit |
+| 2 | Background content has `aria-hidden="true"` applied while `fullScreenOverlay=true` and `isLoading=true` | `it("sets aria-hidden on background content when fullScreenOverlay is active")` | Unit |
+| 3 | Tab navigation is confirmed to be blocked behind the full-screen overlay in the Salesforce LWS sandbox | `it("keyboard Tab does not reach background elements through LWS event proxy")` | **E2E (Playwright)** |
+
+## i18n Context Contract
+
+In a Salesforce UIBundle architecture the active locale is typically provided by `AppConfigProvider` (or an equivalent global context), not passed per-component. The `message` and `language` props must follow the **prop-override pattern**: read the translated default from the global i18n context, but allow an explicit prop value to take precedence.
+
+| # | Constraint | Test(s) | Tier |
+|---|---|---|---|
+| 1 | When `message` is omitted, the component reads the translated loading string from the global i18n context (e.g. via `useOntario()` or `react-i18next`) | `it("reads default translated message from global i18n context when message prop is omitted")` | Unit |
+| 2 | When `message` is explicitly provided, it overrides whatever the global i18n context would supply | `it("overrides global i18n context message when explicit message prop is provided")` | Unit |
+| 3 | When `language` is omitted, the active language is read from the global context rather than defaulting to the hardcoded string `'en'` | `it("reads language from global context when language prop is omitted")` | Unit |
 
 ## Accessibility Contract (AODA)
 
@@ -110,18 +148,33 @@ As a user waiting for an asynchronous operation to complete in an Ontario govern
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required.
+- **PORTAL-PROHIBITED**: `ReactDOM.createPortal(..., document.body)` must not be used. LWS blocks cross-root `document.body` mutations. The full-screen overlay must use `position: fixed` rendered inline in the component tree.
+- **Z-INDEX-TOKEN**: The overlay container must apply a named design token for z-index (e.g. `var(--ods-z-index-overlay-max)`) set to a value exceeding Salesforce platform elements (>9999). Hard-coding a z-index integer is forbidden — it will break when platform values change.
+- **FOCUS-TRAP**: When `fullScreenOverlay=true` and `isLoading=true`, Tab/Shift+Tab navigation must be intercepted at the wrapper boundary and background content must carry `aria-hidden="true"`. A transparent blocking `<div>` alone is insufficient under LWS event re-targeting.
+- **I18N-CONTEXT**: `message` and `language` follow the prop-override pattern — global i18n context supplies the default, explicit props override it. The component must never hardcode the string `'Loading'` or the language code `'en'` as a fallback in the wrapper layer; those defaults must come from the context.
+- **E2E-REQUIRED**: Portal prohibition, z-index stacking, and Tab focus-trap correctness cannot be verified in jsdom. These three constraints are flagged as E2E (Playwright) in the Testing Matrix.
 
 ## Testing Matrix
 
-| Constraint | Category | Applicable | Test Required |
-|---|---|---|---|
-| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
-| Programmatic focus via `queueMicrotask` | LWS · Focus | true | `it("programmatic focus uses queueMicrotask not setTimeout")` |
-| Proxy `activeElement` safe | LWS · Focus | true | `it("handles proxy or disconnected activeElement without crashing")` |
-| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
-| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
-| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
-| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
-| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
-| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
-| Controlled state only | Platform · Form | false | N/A — not a form input |
+| Constraint | Category | Applicable | Test Required | Execution Tier |
+|---|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` | Unit |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | Yes | `it("programmatic focus uses queueMicrotask not setTimeout")` | Unit |
+| Proxy `activeElement` safe | LWS · Focus | Yes | `it("handles proxy or disconnected activeElement without crashing")` | Unit |
+| No `createPortal` to `document.body` | LWS · Portal | Yes | `it("renders full-screen overlay without a createPortal call (static analysis)")` | Unit |
+| Overlay mounts without LWS body-mutation errors | LWS · Portal | Yes | `it("renders full-screen overlay without throwing LWS document.body mutation errors")` | **E2E** |
+| Max z-index token applied | LWS · Z-Index | Yes | `it("applies the designated maximum z-index token to the overlay container")` | Unit |
+| Overlay stacks above Salesforce platform UI | LWS · Z-Index | Yes | `it("overlay stacks above Salesforce platform header elements")` | **E2E** |
+| Focus trap active on full-screen overlay | LWS · Focus Trap | Yes | `it("traps focus or prevents keyboard navigation to background elements when fullScreenOverlay is true")` | Unit |
+| `aria-hidden` on background when overlay active | LWS · Focus Trap | Yes | `it("sets aria-hidden on background content when fullScreenOverlay is active")` | Unit |
+| Tab blocked through LWS event proxy | LWS · Focus Trap | Yes | `it("keyboard Tab does not reach background elements through LWS event proxy")` | **E2E** |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | N/A | N/A — no complex blur handling | — |
+| i18n context: default message from context | i18n | Yes | `it("reads default translated message from global i18n context when message prop is omitted")` | Unit |
+| i18n context: prop overrides context | i18n | Yes | `it("overrides global i18n context message when explicit message prop is provided")` | Unit |
+| i18n context: language from context | i18n | Yes | `it("reads language from global context when language prop is omitted")` | Unit |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` | Unit |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` | Unit |
+| `forwardRef` validity handle | AODA · Form | N/A | N/A — not a form input | — |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` | Unit |
+| Lazy DOMPurify init | Platform · Security | N/A | N/A — no HTML content props | — |
+| Controlled state only | Platform · Form | N/A | N/A — not a form input | — |
