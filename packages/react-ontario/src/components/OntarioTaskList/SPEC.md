@@ -57,9 +57,63 @@ Task count (completed / total) is computed by the upstream component via `Mutati
 | 1 | No axe violations in default state | `it("has no axe accessibility violations")` |
 | 2 | No axe violations when rendered with multiple `OntarioTask` children | `it("has no axe violations with multiple children")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (only required `label` prop set, no children) | `it("axe: no violations in default state")` |
+| 2 | With multiple `OntarioTask` children | `it("axe: no violations with multiple OntarioTask children")` |
+| 3 | With zero children | `it("axe: no violations with no children")` |
+| 4 | `headingLevel="h1"` | `it("axe: no violations with headingLevel h1")` |
+| 5 | `headingLevel="h3"` | `it("axe: no violations with headingLevel h3")` |
+| 6 | `headingLevel="h4"` | `it("axe: no violations with headingLevel h4")` |
+| 7 | `headingLevel="h5"` | `it("axe: no violations with headingLevel h5")` |
+| 8 | `language="fr"` | `it("axe: no violations with language fr")` |
+| 9 | Two instances rendered simultaneously on the same page | `it("axe: no violations with two instances on the same page")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required at this level. Child `OntarioTask` components each sanitize their own `link` prop.
 - **PROP-LABEL**: The upstream web component prop is `label` (not `taskListTitle`). React wrapper must forward as `label`.
 - **PROP-HEADINGLEVEL**: `headingLevel` accepts `'h1' | 'h2' | 'h3' | 'h4' | 'h5'`; default is `'h2'`. The upstream component validates and falls back to `'h2'` for invalid values — the wrapper passes the prop through and relies on upstream validation.
 - **NO-STATUS-EVENT**: The upstream component has no custom event for task status changes. Progress tracking is handled internally by the upstream component's `MutationObserver`. Do not add an `onTaskListStatusChange` event prop to the wrapper.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

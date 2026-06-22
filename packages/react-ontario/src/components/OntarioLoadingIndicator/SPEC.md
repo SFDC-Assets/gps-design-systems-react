@@ -58,6 +58,70 @@ As a user waiting for an asynchronous operation to complete in an Ontario govern
 | 8 | Focus is restored to the previously focused element when `isLoading` transitions from `true` to `false` (page overlay) | `it("restores focus to trigger element when loading completes for page type")` |
 | 9 | The overlay container carries both `role="alert"` and `aria-live="assertive"` simultaneously, as the upstream component sets both | `it("overlay has role alert and aria-live assertive together")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Focus Management
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Any programmatic focus call uses `queueMicrotask` rather than `setTimeout`, so focus shifts happen in the same JavaScript turn | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
+| 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `isLoading=true` (explicitly set) | `it("axe: no violations when isLoading is true")` |
+| 3 | `isLoading=false` (hidden state) | `it("axe: no violations when isLoading is false")` |
+| 4 | `type='page'` (full-page overlay) | `it("axe: no violations with type page")` |
+| 5 | `type='inline'` (inline spinner) | `it("axe: no violations with type inline")` |
+| 6 | `fullScreenOverlay=true` with `type='page'` | `it("axe: no violations with fullScreenOverlay true and page type")` |
+| 7 | Custom `message` string provided | `it("axe: no violations with custom message")` |
+| 8 | `language='fr'` | `it("axe: no violations with language fr")` |
+| 9 | `language='en'` (explicit) | `it("axe: no violations with language en")` |
+| 10 | `type='inline'` with `isLoading=true` | `it("axe: no violations with inline type while loading")` |
+| 11 | `type='inline'` with `isLoading=false` | `it("axe: no violations with inline type while not loading")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | true | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| Proxy `activeElement` safe | LWS · Focus | true | `it("handles proxy or disconnected activeElement without crashing")` |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

@@ -84,6 +84,54 @@ As a user browsing an Ontario government service or content listing, I want to s
 | 3 | `ariaLabelText` is forwarded to the web component, which applies it as `aria-label` on both the image anchor and the heading anchor | `it("forwards ariaLabelText to the web component")` |
 | 4 | `imageAltText` defaults to `''` (empty string) so the `alt` attribute is always present in markup for decorative images, not `undefined` | `it("imageAltText empty string ensures alt attribute is present")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (required props only: `label` and `headingLevel`) | `it("axe: no violations in default state")` |
+| 2 | With `description` set | `it("axe: no violations with description")` |
+| 3 | With `cardLink` set (label rendered as anchor) | `it("axe: no violations with cardLink")` |
+| 4 | Without `cardLink` (label rendered as plain text) | `it("axe: no violations without cardLink")` |
+| 5 | With `image` and `imageAltText` set | `it("axe: no violations with image and imageAltText")` |
+| 6 | With `image` and empty `imageAltText` (decorative image) | `it("axe: no violations with decorative image (empty imageAltText)")` |
+| 7 | `layoutDirection` = `'horizontal'` | `it("axe: no violations in horizontal layout")` |
+| 8 | `layoutDirection` = `'horizontal'` with `horizontalImagePositionType` = `'right'` | `it("axe: no violations with horizontal image on the right")` |
+| 9 | `layoutDirection` = `'horizontal'` with `horizontalImageSizeType` = `'one-fourth'` | `it("axe: no violations with one-fourth horizontal image size")` |
+| 10 | `layoutDirection` = `'horizontal'` with `horizontalImageSizeType` = `'one-third'` | `it("axe: no violations with one-third horizontal image size")` |
+| 11 | `headingLevel` = `'h3'` | `it("axe: no violations with headingLevel h3")` |
+| 12 | `headingLevel` = `'h4'` | `it("axe: no violations with headingLevel h4")` |
+| 13 | `headingLevel` = `'h5'` | `it("axe: no violations with headingLevel h5")` |
+| 14 | `headingLevel` = `'h6'` | `it("axe: no violations with headingLevel h6")` |
+| 15 | `headerColour` set to a dark variant (e.g. `'dark-accent'`) | `it("axe: no violations with dark-accent headerColour")` |
+| 16 | `headerColour` set to a light variant (e.g. `'light-blue'`) | `it("axe: no violations with light-blue headerColour")` |
+| 17 | `ariaLabelText` set | `it("axe: no violations with ariaLabelText")` |
+| 18 | All optional props set simultaneously (full configuration) | `it("axe: no violations with all optional props set")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-1**: Both `cardLink` and `image` are URL props. `sanitizeHref()` is applied to each before forwarding. `image` is a resource URL, not an anchor href, but `data:` image URIs are a known phishing/exfiltration vector and should be blocked by the same allowlist.
@@ -91,3 +139,18 @@ As a user browsing an Ontario government service or content listing, I want to s
 - **ENUM-1**: `horizontalImageSizeType` valid values are `'one-fourth'` and `'one-third'` only. The values `'one-half'` and `'two-thirds'` do not exist in the upstream type definition and must not appear in wrapper TypeScript types.
 - **ENUM-2**: `headingLevel` supports `h2`–`h6` only. `h1` is not in the upstream `headingLevelDefinitions` array and must not be offered as a valid prop value in the wrapper type.
 - **A11Y-1**: `ariaLabelText` is applied by the upstream component to two anchor elements (image link and heading link). The wrapper forwards this prop without modification; it does not control where the attribute is applied.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

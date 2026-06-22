@@ -87,8 +87,62 @@ As a user at the bottom of an Ontario government page, I want to see a consisten
 | 6 | Each rendered footer link `href` is a valid absolute URL (starts with `https://`) after sanitization | `it("footer links have valid https href after sanitization")` |
 | 7 | Social media links have descriptive accessible labels (aria-label or visible text) | `it("social media links have accessible labels")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `type="twoColumn"` with `twoColumnOptions` provided | `it("axe: no violations in twoColumn layout")` |
+| 3 | `type="threeColumn"` with `threeColumnOptions` provided | `it("axe: no violations in threeColumn layout")` |
+| 4 | `socialLinks` provided (facebook, twitter, instagram, youtube all set) | `it("axe: no violations with social links present")` |
+| 5 | `type="twoColumn"` with social links in last column | `it("axe: no violations in twoColumn with social links in last column")` |
+| 6 | `type="threeColumn"` with social links in last column | `it("axe: no violations in threeColumn with social links in last column")` |
+| 7 | `language="fr"` (French labels) | `it("axe: no violations when language is fr")` |
+| 8 | `topMargin=false` | `it("axe: no violations when topMargin is false")` |
+| 9 | `footerLinks` provided with all four legal link entries | `it("axe: no violations with all footerLinks provided")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-1**: All URL-valued properties within `footerLinks`, `socialLinks`, `twoColumnOptions`, and `threeColumnOptions` are sanitized before forwarding. When props are passed as JSON strings, the wrapper parses, sanitizes, and re-serializes — preserving the upstream component's JSON-string input contract.
 - **WRAP-1**: Non-URL props (`type`, `language`, `topMargin`, `assetBasePath`) are forwarded unchanged.
 - **TYPE-1**: The `type` prop accepts `"default"`, `"twoColumn"`, and `"threeColumn"`. The string `"expanded"` is the upstream component's internal CSS class name and is **not** a valid `type` value — the wrapper must not map or coerce `"twoColumn"`/`"threeColumn"` to `"expanded"`.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

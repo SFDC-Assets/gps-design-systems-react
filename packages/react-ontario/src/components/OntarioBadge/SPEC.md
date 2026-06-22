@@ -45,9 +45,69 @@ As a user scanning an Ontario government page, I want to see small colour-coded 
 | 2 | Applies `aria-label` from `ariaLabelText` when provided | `it("sets aria-label from ariaLabelText prop")` |
 | 3 | Does not set `aria-label` when `ariaLabelText` is not provided | `it("does not set aria-label when ariaLabelText is absent")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `colour='teal'` (explicit default) | `it("axe: no violations with colour=teal")` |
+| 3 | `colour='light-teal'` | `it("axe: no violations with colour=light-teal")` |
+| 4 | `colour='black'` | `it("axe: no violations with colour=black")` |
+| 5 | `colour='grey'` | `it("axe: no violations with colour=grey")` |
+| 6 | `colour='red'` | `it("axe: no violations with colour=red")` |
+| 7 | `colour='yellow'` | `it("axe: no violations with colour=yellow")` |
+| 8 | `colour='green'` | `it("axe: no violations with colour=green")` |
+| 9 | `colour='white'` | `it("axe: no violations with colour=white")` |
+| 10 | `colour='dark-grey'` | `it("axe: no violations with colour=dark-grey")` |
+| 11 | `ariaLabelText` provided | `it("axe: no violations when ariaLabelText is set")` |
+| 12 | `label` absent, slot text content supplied as children | `it("axe: no violations when label is absent and slot text is used")` |
+| 13 | Legacy camelCase `colour='lightTeal'` (deprecated alias) | `it("axe: no violations with legacy camelCase colour=lightTeal")` |
+| 14 | Legacy camelCase `colour='darkGrey'` (deprecated alias) | `it("axe: no violations with legacy camelCase colour=darkGrey")` |
+| 15 | Invalid `colour` value (falls back to teal) | `it("axe: no violations when invalid colour value falls back to teal")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required.
 - **WRAP-2**: `colour` has a built-in default (`'teal'`); it is optional and must not be listed as required.
 - **WRAP-3**: When an invalid `colour` value is passed, the upstream component resets it to `'teal'` internally — our wrapper forwards the prop as-is and does not validate it.
 - **WRAP-4**: `label` is optional; the upstream component falls back to `host.textContent` (slot text) when `label` is absent. Our wrapper forwards the `label` prop only; slot text behaviour is owned by the web component.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

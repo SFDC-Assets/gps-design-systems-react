@@ -97,9 +97,75 @@ As a user reviewing data from an Ontario government service, I want to see infor
 | 3 | Each column header `<th>` element has `scope="col"` | `it("column header th elements have scope=col")` |
 | 4 | Each data cell `<td>` has a `data-label` attribute matching its column's `title` | `it("data cells have data-label matching column title")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | With `caption` set | `it("axe: no violations with caption")` |
+| 3 | `condensed=true` | `it("axe: no violations when condensed")` |
+| 4 | `fullWidth=true` | `it("axe: no violations when fullWidth")` |
+| 5 | `zebraStripes='enabled'` with 5+ rows | `it("axe: no violations with zebraStripes enabled")` |
+| 6 | `zebraStripes='disabled'` with 5+ rows | `it("axe: no violations with zebraStripes disabled")` |
+| 7 | With `tableColumns` and `tableData` (plain-text cells) | `it("axe: no violations with columns and data")` |
+| 8 | With a `'numeric'` type column | `it("axe: no violations with numeric column type")` |
+| 9 | Row with `highlight` flag set | `it("axe: no violations with highlighted row")` |
+| 10 | Row with `footer` flag set | `it("axe: no violations with footer row")` |
+| 11 | Row with `subtotal` flag set | `it("axe: no violations with subtotal row")` |
+| 12 | Cell values containing sanitized HTML content | `it("axe: no violations with sanitized HTML cell content")` |
+| 13 | Column with `colSpan` set | `it("axe: no violations with colSpan on column")` |
+| 14 | Empty `tableData` array (zero rows) | `it("axe: no violations with empty tableData")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Lazy Sanitization
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | DOMPurify is not instantiated at module evaluation time — it is initialised lazily on the first call that needs it | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| 2 | Importing the component in a headless environment where `window.document` is unavailable does not throw | `it("component module does not throw when window.document is unavailable at import time")` |
+
 ## Spec Conformance
 
 - **SEC-1**: Cell sanitization applies only to string cell values that are detected as containing HTML (i.e., contain `<` characters). Plain text strings with no HTML are passed through unchanged — this prevents double-encoding of legitimate text like `"Price < $10"`. Use `/<[a-z][\s\S]*>/i.test(cellValue)` as the detection heuristic before calling `safeHtml()`.
 - **JSON-1**: When `tableData` or `tableColumns` are passed as JSON strings, the wrapper parses, processes, and re-serializes before forwarding — preserving the upstream's JSON-string input contract.
 - **WRAP-1**: `caption`, `condensed`, `fullWidth`, `zebraStripes`, and column `title`/`key`/`type`/`colSpan` values are forwarded unchanged.
 - **WRAP-2**: Row-level metadata fields (`highlight`, `footer`, `subtotal`) are part of the `TableRowOptions` contract and must be forwarded unchanged alongside `data`. The wrapper must not strip these fields during sanitization or JSON re-serialization.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | true | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

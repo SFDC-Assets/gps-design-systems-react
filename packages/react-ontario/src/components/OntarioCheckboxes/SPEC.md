@@ -99,9 +99,86 @@ As a user filling out an Ontario government form, I want to select one or more o
 | 4 | No axe violations when one or more options are disabled | `it("has no axe violations with a disabled option")` |
 | 5 | No axe violations when multiple options are rendered | `it("has no axe violations with multiple options")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `required` is `true` | `it("axe: no violations when required is true")` |
+| 3 | `errorMessage` is set | `it("axe: no violations when errorMessage is set")` |
+| 4 | One option has `disabled: true` | `it("axe: no violations when an option is disabled")` |
+| 5 | All options disabled | `it("axe: no violations when all options are disabled")` |
+| 6 | `value` prop (controlled selection) provided | `it("axe: no violations when value prop controls selection")` |
+| 7 | Multiple options rendered (3+) | `it("axe: no violations with multiple options")` |
+| 8 | `caption` omitted (no legend) | `it("axe: no violations when caption is omitted")` |
+| 9 | `caption` with `captionType: 'large'` | `it("axe: no violations with large captionType")` |
+| 10 | `caption` with `captionType: 'heading'` | `it("axe: no violations with heading captionType")` |
+| 11 | `hintText` is set | `it("axe: no violations when hintText is set")` |
+| 12 | `hintExpander` is set | `it("axe: no violations when hintExpander is set")` |
+| 13 | `language` is `'fr'` | `it("axe: no violations when language is fr")` |
+| 14 | `required` is `true` and `errorMessage` is set simultaneously | `it("axe: no violations when required and errorMessage are both set")` |
+
+### Validity Handle
+
+The component must expose standard HTML5 validation methods via `forwardRef` so host pages and LWC bridge callers can drive validation without direct DOM access.
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | `checkValidity()` returns `false` when the input is in an invalid state and `true` when valid | `it("ref.checkValidity() returns false when invalid")` |
+| 2 | `reportValidity()` triggers the browser's native constraint UI and returns the validity state | `it("ref.reportValidity() triggers constraint UI and returns validity")` |
+| 3 | `setCustomValidity(message)` sets a custom error message visible via the validity API | `it("ref.setCustomValidity() sets a custom validity message")` |
+| 4 | Calling `setCustomValidity('')` clears the custom error | `it("ref.setCustomValidity('') clears the custom error")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Controlled State
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component holds no internal value state — the displayed value is determined exclusively by the `value` prop | `it("does not update displayed value unless the value prop changes")` |
+| 2 | Typing into the input fires `onChange` (or the mapped custom event) but does not update the DOM value if the `value` prop is not updated by the caller | `it("typing fires onChange but does not mutate displayed value without prop update")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: This is a pass-through wrapper. All props are forwarded unchanged to the upstream Stencil component. Checkbox option `label` values are plain text strings (not HTML-rendered by the upstream component), so `safeHtml()` is not applied.
 - **NO-SANITIZE**: `value` is a controlled form selection array passed back to the application — not rendered as HTML. No sanitization is applied.
 - **VALUE-PRIORITY**: When the `value` prop is supplied it is authoritative. Per-option `checked` flags serve as the initial state only when `value` is absent. Values in the `value` array that have no matching option are silently dropped by the upstream component and a `console.warn` is emitted.
 - **EVENT-MAP**: The upstream component emits two events on a checkbox change: (1) a host `change` DOM event with `detail: { value: string[] }` representing the full current selection, and (2) a custom `checkboxOnChange` event with `detail: { checked: boolean, id: string, value: string }` for the individual checkbox that changed. The React wrapper must map the `onCheckboxOnChange` prop to the `checkboxOnChange` event listener.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | true | `it("ref.checkValidity() returns false when invalid")` |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | true | `it("does not update displayed value unless the value prop changes")` |

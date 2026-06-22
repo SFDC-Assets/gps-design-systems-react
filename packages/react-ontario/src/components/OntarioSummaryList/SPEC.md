@@ -54,7 +54,58 @@ As a user reviewing answers before submitting an Ontario government form, I want
 | 3 | Change link has accessible text from `actionLabel` | `it("change link has accessible text from actionLabel")` |
 | 4 | No axe violations when `language` is `'fr'` | `it("has no axe accessibility violations in French")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (array of items with `key`, `value`, `actionUrl`, `actionLabel`) | `it("axe: no violations in default state")` |
+| 2 | Item without `actionUrl` (text-only row, no change link rendered) | `it("axe: no violations when item has no actionUrl")` |
+| 3 | Empty `summaryListItems` array (no rows rendered) | `it("axe: no violations with empty summaryListItems")` |
+| 4 | `summaryListItems` provided as a JSON string | `it("axe: no violations when summaryListItems is a JSON string")` |
+| 5 | `language` = `'fr'` (French labels) | `it("axe: no violations in French language mode")` |
+| 6 | Multiple items (more than one row rendered simultaneously) | `it("axe: no violations with multiple summary list items")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-2**: Each `summaryListItem.actionUrl` is a navigation href that must be sanitized via `sanitizeHref()` before forwarding. The wrapper parses any JSON string input, sanitizes all `actionUrl` values, then re-serializes before forwarding to the upstream component.
 - **WRAP-1**: `key`, `value`, and `actionLabel` are plain text — forwarded unchanged.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

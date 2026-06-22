@@ -82,6 +82,48 @@ As a user, I want to click a clearly labelled button or link to trigger an actio
 | 4 | `ariaLabelText` overrides only `aria-label`; visible button text remains slot/children content | `it("ariaLabelText overrides aria-label without changing visible text")` |
 | 5 | When neither `label` nor `ariaLabelText` is set, slot/children text is used as the accessible name fallback | `it("slot text is used as accessible name when label and ariaLabelText are absent")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `type="primary"` | `it("axe: no violations with type primary")` |
+| 3 | `type="secondary"` | `it("axe: no violations with type secondary")` |
+| 4 | `type="tertiary"` | `it("axe: no violations with type tertiary")` |
+| 5 | `type="dangerous"` | `it("axe: no violations with type dangerous")` |
+| 6 | `disabled={true}` | `it("axe: no violations when disabled")` |
+| 7 | Link mode (`href` set) | `it("axe: no violations in link mode")` |
+| 8 | Link mode with `target="_blank"` and `rel="noopener noreferrer"` | `it("axe: no violations in link mode with target blank")` |
+| 9 | `label` prop set (label overrides children) | `it("axe: no violations when label prop is set")` |
+| 10 | `ariaLabelText` set (custom aria-label) | `it("axe: no violations when ariaLabelText is set")` |
+| 11 | `htmlType="submit"` | `it("axe: no violations with htmlType submit")` |
+| 12 | `htmlType="reset"` | `it("axe: no violations with htmlType reset")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-1**: `href` is sanitized by our wrapper before being forwarded to the upstream Stencil component. The upstream component does not perform its own href sanitization — this is our responsibility.
@@ -89,3 +131,18 @@ As a user, I want to click a clearly labelled button or link to trigger an actio
 - **WRAP-1**: The wrapper applies `sanitizeHref` only to `href`. All other props are forwarded unchanged via spread. This keeps the wrapper minimal and the upstream component in control of rendering.
 - **WRAP-2**: `label` overrides slot/children as visible text content AND sets `aria-label`. `ariaLabelText` overrides only `aria-label` without replacing visible text. These are two distinct label-priority mechanisms confirmed by upstream spec tests.
 - **WRAP-3**: `htmlType` must not be forwarded when `href` is present. In link mode the upstream component renders `<a>` and silently drops `htmlType`; our wrapper should not rely on this silent drop — verify the prop is not forwarded or is explicitly excluded in link mode.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

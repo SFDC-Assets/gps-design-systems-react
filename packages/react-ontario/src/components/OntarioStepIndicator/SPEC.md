@@ -65,9 +65,67 @@ As a user completing a multi-step Ontario government process, I want to see whic
 | 2 | Wrapper element has `role="region"` so the step indicator is a navigable landmark | `it("wrapper has role=region as a landmark")` |
 | 3 | Current step segment has `aria-current="step"` | `it("current step segment has aria-current=step")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | Step mode — `currentStep` and `numberOfSteps` provided | `it("axe: no violations in step mode")` |
+| 3 | Percentage mode — only `percentageComplete` provided | `it("axe: no violations in percentage mode")` |
+| 4 | `percentageComplete=0` (zero value edge case) | `it("axe: no violations when percentageComplete is 0")` |
+| 5 | `heading` prop set | `it("axe: no violations with heading set")` |
+| 6 | `showBackButton=true` with `backButtonUrl` set (back renders as `<a>`) | `it("axe: no violations with back button as anchor")` |
+| 7 | `showBackButton=true` with `customOnClick` set and no `backButtonUrl` (back renders as `<button>`) | `it("axe: no violations with back button as button element")` |
+| 8 | `showBackButton=false` (back button hidden) | `it("axe: no violations when showBackButton is false")` |
+| 9 | `backButtonLabel` set | `it("axe: no violations with backButtonLabel set")` |
+| 10 | `language='fr'` | `it("axe: no violations when language is fr")` |
+| 11 | Both `percentageComplete` and step props provided simultaneously | `it("axe: no violations when both percentageComplete and step props are set")` |
+| 12 | `currentStep` omitted (step mode with missing step — renders "?" placeholder) | `it("axe: no violations when currentStep is omitted")` |
+| 13 | `numberOfSteps` omitted (step mode with missing total — renders "?" placeholder) | `it("axe: no violations when numberOfSteps is omitted")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-2**: `backButtonUrl` is a navigation href that must be sanitized via `sanitizeHref()` before forwarding.
 - **WRAP-1**: All non-URL props forwarded unchanged.
 - **MODE-1**: The component has two display modes — step mode (`currentStep` + `numberOfSteps`) and percentage mode (`percentageComplete`). When `percentageComplete` is provided alongside step props, the upstream component selects percentage mode and emits a console warning; the wrapper forwards all props and does not suppress warnings.
 - **BACK-1**: Back element renders as `<a>` when `backButtonUrl` is set, as `<button>` when only `customOnClick` is set. When both are provided the upstream prefers `<a>` and warns; the wrapper must not suppress `customOnClick` forwarding but must still sanitize `backButtonUrl`.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

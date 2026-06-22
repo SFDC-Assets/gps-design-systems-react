@@ -74,7 +74,69 @@ As a user navigating an Ontario government application header, I want clearly la
 | 8 | The tab list container has an accessible `aria-label` | `it("tablist has aria-label")` |
 | 9 | Submenu items are reachable via role queries (not removed from accessibility tree when closed) | `it("closed submenu items remain in accessibility tree")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Focus Management
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Any programmatic focus call uses `queueMicrotask` rather than `setTimeout`, so focus shifts happen in the same JavaScript turn | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
+| 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (menuItems array, language=en, no active item) | `it("axe: no violations in default state")` |
+| 2 | First item active (`linkIsActive: true` on first menu item) | `it("axe: no violations when first item is active")` |
+| 3 | Middle item active (`linkIsActive: true` on a non-first menu item) | `it("axe: no violations when a middle item is active")` |
+| 4 | Parent item with children — submenu closed | `it("axe: no violations with parent item submenu closed")` |
+| 5 | Parent item with children — submenu open | `it("axe: no violations with parent item submenu open")` |
+| 6 | `language="fr"` | `it("axe: no violations in French language variant")` |
+| 7 | `menuItems` supplied as a JSON string | `it("axe: no violations when menuItems is a JSON string")` |
+| 8 | Multiple top-level tabs (3 or more) | `it("axe: no violations with multiple tabs")` |
+| 9 | Tab panel focused (tabindex=0 panel receives focus) | `it("axe: no violations with tab panel focused")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-2**: `menuItems[*].href` and all nested child `href` values are URL props that must be sanitized via `sanitizeHref()`. The wrapper parses any JSON string, sanitizes all `href` values recursively, then re-serializes before forwarding to the upstream component.
 - **WRAP-1**: All non-URL props forwarded unchanged.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | true | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| Proxy `activeElement` safe | LWS · Focus | true | `it("handles proxy or disconnected activeElement without crashing")` |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

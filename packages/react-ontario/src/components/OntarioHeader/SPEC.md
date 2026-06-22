@@ -78,6 +78,60 @@ As a user visiting an Ontario government site, I want to see a consistent header
 | 5 | Application title link has a non-empty accessible name | `it("application title link has a non-empty accessible name")` |
 | 6 | Language toggle link has an accessible name in both `en` and `fr` modes | `it("language toggle link has accessible name in en and fr modes")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Focus Management
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Any programmatic focus call uses `queueMicrotask` rather than `setTimeout`, so focus shifts happen in the same JavaScript turn | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
+| 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `type='ontario'` | `it("axe: no violations with type=ontario")` |
+| 3 | `type='application'` | `it("axe: no violations with type=application")` |
+| 4 | `type='serviceOntario'` | `it("axe: no violations with type=serviceOntario")` |
+| 5 | `applicationHeaderInfo` with `href` set (title renders as a link) | `it("axe: no violations when applicationHeaderInfo has href")` |
+| 6 | `applicationHeaderInfo` without `href` (title renders as plain text) | `it("axe: no violations when applicationHeaderInfo has no href")` |
+| 7 | `menuItems` populated with multiple nav items | `it("axe: no violations with menuItems populated")` |
+| 8 | `menuItems` containing a disabled item | `it("axe: no violations with a disabled menuItem")` |
+| 9 | `menuItems` containing an item with `linkIsActive=true` | `it("axe: no violations with an active menuItem")` |
+| 10 | `signInMenuItems` populated | `it("axe: no violations with signInMenuItems populated")` |
+| 11 | `languageToggleOptions` set (en/fr toggle rendered) | `it("axe: no violations with languageToggleOptions set")` |
+| 12 | `language='fr'` | `it("axe: no violations with language=fr")` |
+| 13 | Mobile menu open state (`aria-expanded=true`) | `it("axe: no violations when mobile menu is open")` |
+| 14 | `disableDynamicMenu=true` with `type='ontario'` | `it("axe: no violations with disableDynamicMenu=true")` |
+| 15 | `customLanguageToggle` handler provided | `it("axe: no violations with customLanguageToggle handler")` |
+| 16 | `customSignInToggle` handler provided | `it("axe: no violations with customSignInToggle handler")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-1**: `applicationHeaderInfo`, `languageToggleOptions`, `menuItems`, and `signInMenuItems` are all deeply traversed for URL-valued string properties before being forwarded to the upstream component. When these props are passed as JSON strings, the wrapper parses them, sanitizes the URLs, and re-serializes before forwarding — preserving the upstream component's JSON-string input contract.
@@ -85,3 +139,19 @@ As a user visiting an Ontario government site, I want to see a consistent header
 - **WRAP-2**: `MenuItem` items use the field name `title` (not `label`) to match the upstream `MenuItem` interface. The wrapper must not rename or transform this field.
 - **WRAP-3**: `MenuItem.onClickHandler` is a per-item callback forwarded transparently to the underlying web component. The wrapper must not strip or wrap it.
 - **WRAP-4**: `disableDynamicMenu` only affects the `ontario` header type. For `application` and `serviceOntario` types the component always uses the static `menuItems` prop regardless of this flag.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | Yes | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| Proxy `activeElement` safe | LWS · Focus | Yes | `it("handles proxy or disconnected activeElement without crashing")` |
+| Focus restored to explicit trigger on close | LWS · Focus | Yes | `it("restores focus to the explicit trigger element on close")` |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | No | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | No | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | No | N/A — no HTML content props |
+| Controlled state only | Platform · Form | No | N/A — not a form input |

@@ -57,8 +57,61 @@ As a user visiting an Ontario government page, I want to switch the interface la
 | 5 | When `language='en'`, `aria-label` is the French-language instruction ("Cliquez pour changer la langue en français") | `it("aria-label is French instruction when language is en")` |
 | 6 | When `language='fr'`, `aria-label` is the English-language instruction ("Click to switch the language to English") | `it("aria-label is English instruction when language is fr")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `language='en'` (explicit) | `it("axe: no violations with language=en")` |
+| 3 | `language='fr'` | `it("axe: no violations with language=fr")` |
+| 4 | `size='default'` (explicit) | `it("axe: no violations with size=default")` |
+| 5 | `size='small'` | `it("axe: no violations with size=small")` |
+| 6 | `url` omitted (href falls back to `#`) | `it("axe: no violations when url is omitted")` |
+| 7 | `url` set to a valid `https:` URL | `it("axe: no violations with https url")` |
+| 8 | `customLanguageToggle` callback provided | `it("axe: no violations with customLanguageToggle provided")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-2**: `url` is a navigation href and must be sanitized via `sanitizeHref()` before forwarding to the upstream component.
 - **WRAP-1**: `language` forwarded unchanged.
 - **WRAP-2**: `size` forwarded unchanged; defaults to `'default'` when omitted.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

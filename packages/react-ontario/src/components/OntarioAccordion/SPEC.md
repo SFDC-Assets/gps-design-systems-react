@@ -103,6 +103,63 @@ As a user on an Ontario government page, I want to expand and collapse sections 
 | 10 | End key moves focus to the last header button | `it("End key moves focus to the last button")` |
 | 11 | Per-item `ariaLabelText` overrides the visible `label` as the button's accessible name | `it("ariaLabelText overrides label as accessible name")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Focus Management
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Any programmatic focus call uses `queueMicrotask` rather than `setTimeout`, so focus shifts happen in the same JavaScript turn | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
+| 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `accordionData` array with `accordionContentType='string'` items | `it("axe: no violations with string-type accordion items")` |
+| 3 | `accordionData` array with `accordionContentType='html'` items | `it("axe: no violations with html-type accordion items")` |
+| 4 | One item with `isOpen: true` (panel expanded on mount) | `it("axe: no violations with an item expanded on mount")` |
+| 5 | All items expanded (expand-all triggered) | `it("axe: no violations with all panels expanded")` |
+| 6 | All items collapsed (collapse-all triggered) | `it("axe: no violations with all panels collapsed")` |
+| 7 | `name` prop set (renders `<h2>` group heading) | `it("axe: no violations with group name heading")` |
+| 8 | `expandCollapseButton` prop set with custom labels | `it("axe: no violations with custom expandCollapseButton labels")` |
+| 9 | Per-item `ariaLabelText` override set | `it("axe: no violations with per-item ariaLabelText override")` |
+| 10 | `language='fr'` | `it("axe: no violations when language is fr")` |
+| 11 | Mixed `accordionContentType` items in the same array | `it("axe: no violations with mixed string and html content types")` |
+| 12 | `accordionData` passed as a JSON string | `it("axe: no violations when accordionData is a JSON string")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Lazy Sanitization
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | DOMPurify is not instantiated at module evaluation time — it is initialised lazily on the first call that needs it | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| 2 | Importing the component in a headless environment where `window.document` is unavailable does not throw | `it("component module does not throw when window.document is unavailable at import time")` |
+
 ## Spec Conformance
 
 - **SEC-1**: The wrapper maps over `accordionData` items and applies `safeHtml()` only to items where `accordionContentType === 'html'`. The sanitized string is extracted from the `{ __html }` object returned by `safeHtml()` before being placed back in the data array.
@@ -110,3 +167,18 @@ As a user on an Ontario government page, I want to expand and collapse sections 
 - **WRAP-1**: `label`, `isOpen`, `accordionContentType`, `ariaLabelText` (per-item), `name`, `language`, and `expandCollapseButton` (including its `ariaLabelText`) are forwarded unchanged.
 - **EVENT-1**: The upstream component emits `accordionChange` (DOM: `accordion-change`). The React wrapper exposes this as `onAccordionChange`. The event fires once on mount with `reason: 'init'`, once per single-item toggle with `reason: 'toggle-one'` and `changedIndex` set, and once per bulk toggle with `reason: 'toggle-all'` and `isBulk: true`.
 - **DEFAULT-1**: When `accordionContentType` is omitted from an `Accordion` item, the upstream component defaults it to `'string'`. The wrapper must not sanitize such items even if their `content` contains HTML-like strings.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | true | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| Proxy `activeElement` safe | LWS · Focus | true | `it("handles proxy or disconnected activeElement without crashing")` |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | true | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

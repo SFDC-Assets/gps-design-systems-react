@@ -82,9 +82,90 @@ As a user on an Ontario government site, I want to enter a search query into a c
 | 3 | Label `for` attribute matches input `id` (label/input association) | `it("[A11Y-1] label for attribute matches input id")` |
 | 4 | No axe violations when `elementId` is omitted | `it("[A11Y-1] has no axe violations when elementId is omitted")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Event Guarding
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The blur handler does not call `relatedTarget.closest()` — dropdown/panel visibility is managed by an internal boolean flag, not by inspecting relatedTarget | `it("blur handler uses internal flag, not relatedTarget.closest()")` |
+| 2 | Clicking an option in the open dropdown/panel does not close it prematurely before the selection registers | `it("clicking an option does not close the panel before selection fires")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `required={true}` | `it("axe: no violations when required is true")` |
+| 3 | `required={false}` (optional flag visible) | `it("axe: no violations when required is false")` |
+| 4 | `caption` as string | `it("axe: no violations with caption string")` |
+| 5 | `caption` as object (`{ captionText, captionType }`) | `it("axe: no violations with caption object")` |
+| 6 | `hintText` as string | `it("axe: no violations with hintText string")` |
+| 7 | `hintText` as object (`{ hint, hintContentType }`) | `it("axe: no violations with hintText object")` |
+| 8 | `language="fr"` | `it("axe: no violations when language is fr")` |
+| 9 | `value` set to a non-empty string | `it("axe: no violations with a populated value")` |
+| 10 | `placeholder` set | `it("axe: no violations with placeholder set")` |
+| 11 | `elementId` omitted (auto-generated id path) | `it("axe: no violations when elementId is omitted")` |
+
+### Validity Handle
+
+The component must expose standard HTML5 validation methods via `forwardRef` so host pages and LWC bridge callers can drive validation without direct DOM access.
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | `checkValidity()` returns `false` when the input is in an invalid state and `true` when valid | `it("ref.checkValidity() returns false when invalid")` |
+| 2 | `reportValidity()` triggers the browser's native constraint UI and returns the validity state | `it("ref.reportValidity() triggers constraint UI and returns validity")` |
+| 3 | `setCustomValidity(message)` sets a custom error message visible via the validity API | `it("ref.setCustomValidity() sets a custom validity message")` |
+| 4 | Calling `setCustomValidity('')` clears the custom error | `it("ref.setCustomValidity('') clears the custom error")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Controlled State
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component holds no internal value state — the displayed value is determined exclusively by the `value` prop | `it("does not update displayed value unless the value prop changes")` |
+| 2 | Typing into the input fires `onChange` (or the mapped custom event) but does not update the DOM value if the `value` prop is not updated by the caller | `it("typing fires onChange but does not mutate displayed value without prop update")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required. `value` is user input returned to the application, not rendered as HTML.
 - **NOTE**: The search input's `id` is hardcoded to `ontario-search-input-field` by the upstream component's render method. `elementId` tracks the component instance identifier only and is surfaced via the `getId()` public method. Wrapper tests for `elementId` / `getId()` should use `page.rootInstance.getId()` or a forwarded ref, not the DOM input `id`.
 - **NOTE**: `customOnInput` and `customOnChange` are distinct props. `customOnInput` fires on every keystroke; `customOnChange` fires on the change event. Both must be forwarded independently.
 - **NOTE**: The upstream component emits five custom events: `searchOnSubmit`, `inputOnInput`, `inputOnChange`, `inputOnBlur`, `inputOnFocus`. Wrapper event prop names must map correctly to these event names.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | true | `it("blur handler uses internal flag, not relatedTarget.closest()")` |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | true | `it("ref.checkValidity() returns false when invalid")` |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | true | `it("does not update displayed value unless the value prop changes")` |

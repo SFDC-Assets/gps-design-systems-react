@@ -71,7 +71,73 @@ As a user filling out an Ontario government form, I want to expand a collapsible
 | 3 | Trigger button has `aria-expanded="true"` after expanding | `it("trigger has aria-expanded true when expanded")` |
 | 4 | Trigger button has `aria-controls` pointing to the content panel id | `it("trigger aria-controls matches content panel id")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Focus Management
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Any programmatic focus call uses `queueMicrotask` rather than `setTimeout`, so focus shifts happen in the same JavaScript turn | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| 2 | Mocking `document.activeElement` to return a disconnected or LWS proxy node does not cause the component to crash or throw | `it("handles proxy or disconnected activeElement without crashing")` |
+| 3 | When the overlay/panel closes, focus is restored to the trigger element that was passed in, not retrieved from `document.activeElement` | `it("restores focus to the explicit trigger element on close")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (required props only: `hint` and `content`, collapsed state) | `it("axe: no violations in default state")` |
+| 2 | Expanded state (panel open after trigger click) | `it("axe: no violations in expanded state")` |
+| 3 | `contentType='html'` with safe HTML content | `it("axe: no violations with contentType html")` |
+| 4 | `elementId` provided (custom id wired to button and panel) | `it("axe: no violations with elementId set")` |
+| 5 | `language='fr'` | `it("axe: no violations with language fr")` |
+| 6 | `ariaControls` provided | `it("axe: no violations with ariaControls set")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Lazy Sanitization
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | DOMPurify is not instantiated at module evaluation time — it is initialised lazily on the first call that needs it | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| 2 | Importing the component in a headless environment where `window.document` is unavailable does not throw | `it("component module does not throw when window.document is unavailable at import time")` |
+
 ## Spec Conformance
 
 - **SEC-1D** (conditional): `content` is sanitized via `safeHtml()` only when `contentType='html'`. When `contentType='string'` (the default), the content is plain text and rendered as-is. The `safeHtml()` guard must check this flag before sanitizing.
 - **WRAP-1**: `hint`, `elementId`, `language`, `ariaControls` forwarded unchanged.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | true | `it("programmatic focus uses queueMicrotask not setTimeout")` |
+| Proxy `activeElement` safe | LWS · Focus | true | `it("handles proxy or disconnected activeElement without crashing")` |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | true | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

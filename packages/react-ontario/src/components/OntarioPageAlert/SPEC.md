@@ -72,9 +72,72 @@ As a user on an Ontario government page, I want to see a clearly styled page-lev
 | 5 | No axe violations when both `heading` and `content` are provided | `it("has no axe violations with heading and content")` |
 | 6 | No axe violations when content is delivered via slot children (no `content` prop) | `it("has no axe violations with slot children")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | type=informational | `it("axe: no violations with type informational")` |
+| 3 | type=warning | `it("axe: no violations with type warning")` |
+| 4 | type=success | `it("axe: no violations with type success")` |
+| 5 | type=error | `it("axe: no violations with type error")` |
+| 6 | heading provided | `it("axe: no violations with heading set")` |
+| 7 | content prop provided (sanitized HTML body) | `it("axe: no violations with content prop set")` |
+| 8 | slot children provided (no content prop) | `it("axe: no violations with slot children")` |
+| 9 | heading and content both provided | `it("axe: no violations with heading and content")` |
+| 10 | content contains safe inline HTML (e.g. `<strong>`, `<a>`) | `it("axe: no violations with inline HTML in content")` |
+| 11 | aria-label provided on root element | `it("axe: no violations with aria-label set")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Lazy Sanitization
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | DOMPurify is not instantiated at module evaluation time — it is initialised lazily on the first call that needs it | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| 2 | Importing the component in a headless environment where `window.document` is unavailable does not throw | `it("component module does not throw when window.document is unavailable at import time")` |
+
 ## Spec Conformance
 
 - **SEC-1**: `content` is sanitized by our wrapper via `safeHtml()` before being forwarded to the upstream component as the `content` attribute. The upstream Stencil component accepts a raw string and renders it inside a `<p>` element — sanitization is our responsibility.
 - **WRAP-1**: `type` and `heading` are forwarded unchanged.
 - **WRAP-2**: `children` (React slot content) are forwarded unchanged when `content` prop is absent. The upstream component's `renderContent()` method uses `<slot>` as a fallback when its `content` prop is falsy, so React children flow through to that slot naturally. Our wrapper does not sanitize slot children.
 - **WRAP-3**: The upstream component has two mutually exclusive content paths: (a) `content` prop set → upstream renders `<p>{content}</p>` in the body; (b) `content` prop absent → upstream renders `<slot>` and children flow through. When our wrapper receives both `content` prop and React children, it should forward `content` and let upstream's precedence rule apply.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | true | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

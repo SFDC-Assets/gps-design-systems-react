@@ -63,9 +63,76 @@ As a user reading an Ontario government page, I want to see supplementary inform
 | 2 | Aside container has an accessible landmark role (`complementary` or `region`) | `it("aside container has an accessible landmark role")` |
 | 3 | Heading element is associated with the aside container for screen-reader labelling | `it("heading is accessible to screen readers as the aside label")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `headingContent` set with `headingContentType='string'` (plain text heading) | `it("axe: no violations with plain text headingContent")` |
+| 3 | `headingContent` set with `headingContentType='html'` (sanitized HTML heading) | `it("axe: no violations with html headingContent")` |
+| 4 | `headingType='h3'` | `it("axe: no violations with headingType h3")` |
+| 5 | `headingType='h4'` | `it("axe: no violations with headingType h4")` |
+| 6 | `headingType='h5'` | `it("axe: no violations with headingType h5")` |
+| 7 | `headingType='h6'` | `it("axe: no violations with headingType h6")` |
+| 8 | `highlightColour='teal'` (explicit default) | `it("axe: no violations with highlightColour teal")` |
+| 9 | `highlightColour='blue'` | `it("axe: no violations with highlightColour blue")` |
+| 10 | `highlightColour='gold'` | `it("axe: no violations with highlightColour gold")` |
+| 11 | `highlightColour='purple'` | `it("axe: no violations with highlightColour purple")` |
+| 12 | `content` prop set (body text via prop) | `it("axe: no violations with content prop set")` |
+| 13 | Slotted children provided (body content via children) | `it("axe: no violations with slotted children")` |
+| 14 | No `headingContent` (heading element omitted) | `it("axe: no violations when headingContent is absent")` |
+| 15 | Both `content` prop and slotted children present simultaneously | `it("axe: no violations with both content prop and slotted children")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Lazy Sanitization
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | DOMPurify is not instantiated at module evaluation time — it is initialised lazily on the first call that needs it | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| 2 | Importing the component in a headless environment where `window.document` is unavailable does not throw | `it("component module does not throw when window.document is unavailable at import time")` |
+
 ## Spec Conformance
 
 - **SEC-1**: Mirrors the `OntarioCallout` sanitization pattern — `safeHtml()` applied only when `headingContentType === 'html'`. Explicit plain-text mode skips sanitization.
 - **WRAP-1**: `content`, `highlightColour`, `headingType` forwarded unchanged.
 - **DEFAULT-1**: Upstream confirms `headingType` defaults to `'h2'` when omitted (not `undefined`). Props table updated accordingly.
 - **SLOT-1**: Body content can be provided via the `content` prop attribute **or** as slotted children; both are forwarded to the upstream component. The `content` prop wraps its value in `<p>`; slot children are rendered as-is.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | true | `it("DOMPurify is not instantiated at module load when window is unavailable")` |
+| Controlled state only | Platform · Form | false | N/A — not a form input |

@@ -101,9 +101,94 @@ _No sanitization required at the wrapper layer (see Spec Conformance)._
 | 7 | Each date field input has an accessible label (day, month, year) | `it("each date field has an accessible label")` |
 | 8 | No axe violations when `errorMessage` is present | `it("has no axe violations when errorMessage is set")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Event Guarding
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The blur handler does not call `relatedTarget.closest()` — dropdown/panel visibility is managed by an internal boolean flag, not by inspecting relatedTarget | `it("blur handler uses internal flag, not relatedTarget.closest()")` |
+| 2 | Clicking an option in the open dropdown/panel does not close it prematurely before the selection registers | `it("clicking an option does not close the panel before selection fires")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `required` is `true` | `it("axe: no violations when required")` |
+| 3 | `errorMessage` is set | `it("axe: no violations when errorMessage is set")` |
+| 4 | `hintText` is set | `it("axe: no violations when hintText is set")` |
+| 5 | `dateOptions` is `['day']` (day-only) | `it("axe: no violations with day-only dateOptions")` |
+| 6 | `dateOptions` is `['month', 'year']` (month and year only) | `it("axe: no violations with month-year dateOptions")` |
+| 7 | `dateOptions` is `['year']` (year-only) | `it("axe: no violations with year-only dateOptions")` |
+| 8 | `language` is `'fr'` | `it("axe: no violations in French language mode")` |
+| 9 | `value` is a valid ISO date string | `it("axe: no violations when value is a valid ISO date")` |
+| 10 | `value` is an invalid date string (error state) | `it("axe: no violations when value is an invalid date")` |
+| 11 | `caption` is a `Caption` object with `captionType: 'large'` | `it("axe: no violations with Caption object captionType large")` |
+| 12 | `caption` is a `Caption` object with `captionType: 'heading'` | `it("axe: no violations with Caption object captionType heading")` |
+| 13 | `required` is `true` and `errorMessage` is set (required + error combined) | `it("axe: no violations when required and errorMessage both set")` |
+| 14 | `placeholder` is provided per-field | `it("axe: no violations when per-field placeholder is set")` |
+| 15 | `minYear` and `maxYear` are both set | `it("axe: no violations when minYear and maxYear are set")` |
+
+### Validity Handle
+
+The component must expose standard HTML5 validation methods via `forwardRef` so host pages and LWC bridge callers can drive validation without direct DOM access.
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | `checkValidity()` returns `false` when the input is in an invalid state and `true` when valid | `it("ref.checkValidity() returns false when invalid")` |
+| 2 | `reportValidity()` triggers the browser's native constraint UI and returns the validity state | `it("ref.reportValidity() triggers constraint UI and returns validity")` |
+| 3 | `setCustomValidity(message)` sets a custom error message visible via the validity API | `it("ref.setCustomValidity() sets a custom validity message")` |
+| 4 | Calling `setCustomValidity('')` clears the custom error | `it("ref.setCustomValidity('') clears the custom error")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Controlled State
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component holds no internal value state — the displayed value is determined exclusively by the `value` prop | `it("does not update displayed value unless the value prop changes")` |
+| 2 | Typing into the input fires `onChange` (or the mapped custom event) but does not update the DOM value if the `value` prop is not updated by the caller | `it("typing fires onChange but does not mutate displayed value without prop update")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. No URL or HTML props — no sanitization required.
 - **NO-SANITIZE**: `value` is a controlled date string returned to the application. No sanitization applied at the wrapper layer.
 - **VALUE-NORMALIZE**: A plain `YYYY-MM-DD` value passed to the underlying web component is normalized by the component itself to `YYYY-MM-DDT00:00:00.000Z`; the wrapper forwards the prop unchanged and does not perform this normalization.
 - **EVENT-DUAL**: The underlying component surfaces two levels of events: a per-field `inputOnInput` custom event (`detail: { value, fieldType }`) and an aggregate native `input`/`change` event on the host (`detail: { value }`) emitted only once per complete date change.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | true | `it("blur handler uses internal flag, not relatedTarget.closest()")` |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | true | `it("ref.checkValidity() returns false when invalid")` |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | true | `it("does not update displayed value unless the value prop changes")` |

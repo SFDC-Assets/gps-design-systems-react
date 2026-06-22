@@ -86,6 +86,75 @@ As a user filling out an Ontario government form, I want to select a single valu
 | 7 | `aria-required="true"` is set on the select when `required=true` | `it("sets aria-required true when required")` |
 | 8 | `aria-required` is absent when `required` is false or omitted | `it("does not set aria-required when not required")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+### Event Guarding
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The blur handler does not call `relatedTarget.closest()` — dropdown/panel visibility is managed by an internal boolean flag, not by inspecting relatedTarget | `it("blur handler uses internal flag, not relatedTarget.closest()")` |
+| 2 | Clicking an option in the open dropdown/panel does not close it prematurely before the selection registers | `it("clicking an option does not close the panel before selection fires")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set) | `it("axe: no violations in default state")` |
+| 2 | `required=true` | `it("axe: no violations when required")` |
+| 3 | `errorMessage` set | `it("axe: no violations in error state")` |
+| 4 | `disabled` select (disabled prop applied) | `it("axe: no violations when select is disabled")` |
+| 5 | `isEmptyStartOption=true` (blank first option prepended) | `it("axe: no violations with empty start option")` |
+| 6 | `isEmptyStartOption` as a non-empty string label | `it("axe: no violations with isEmptyStartOption string label")` |
+| 7 | `hintText` provided (string) | `it("axe: no violations with hintText string")` |
+| 8 | `hintText` provided as `Hint` object | `it("axe: no violations with hintText Hint object")` |
+| 9 | `hintExpander` provided | `it("axe: no violations with hintExpander")` |
+| 10 | `caption` as `Caption` object with `captionType=large` | `it("axe: no violations with Caption object captionType large")` |
+| 11 | `caption` as `Caption` object with `captionType=heading` | `it("axe: no violations with Caption object captionType heading")` |
+| 12 | `language=fr` | `it("axe: no violations with language fr")` |
+| 13 | `required=true` and `errorMessage` set together | `it("axe: no violations when required and error message both set")` |
+| 14 | Option with `disabled=true` in options array | `it("axe: no violations with a disabled individual option")` |
+
+### Validity Handle
+
+The component must expose standard HTML5 validation methods via `forwardRef` so host pages and LWC bridge callers can drive validation without direct DOM access.
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | `checkValidity()` returns `false` when the input is in an invalid state and `true` when valid | `it("ref.checkValidity() returns false when invalid")` |
+| 2 | `reportValidity()` triggers the browser's native constraint UI and returns the validity state | `it("ref.reportValidity() triggers constraint UI and returns validity")` |
+| 3 | `setCustomValidity(message)` sets a custom error message visible via the validity API | `it("ref.setCustomValidity() sets a custom validity message")` |
+| 4 | Calling `setCustomValidity('')` clears the custom error | `it("ref.setCustomValidity('') clears the custom error")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
+### Controlled State
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component holds no internal value state — the displayed value is determined exclusively by the `value` prop | `it("does not update displayed value unless the value prop changes")` |
+| 2 | Typing into the input fires `onChange` (or the mapped custom event) but does not update the DOM value if the `value` prop is not updated by the caller | `it("typing fires onChange but does not mutate displayed value without prop update")` |
+
 ## Spec Conformance
 
 - **WRAP-1**: Pass-through wrapper. Option `label` and `value` are plain text strings — no sanitization required.
@@ -93,3 +162,18 @@ As a user filling out an Ontario government form, I want to select a single valu
 - **EVENT-MAP**: `customOnChange` maps to the upstream `dropdownOnChange` custom event (not the generic `onChange`). The event detail carries `{ id: string, value: string }`.
 - **VALUE-FALLBACK**: When `value` does not match any option the upstream component silently falls back to the first valid option and emits a console warning. The wrapper does not need to guard against this but tests should not assert a specific selected index when passing an invalid value.
 - **VALUE-PRIORITY**: When both `value` prop and a `selected: true` flag on a `DropdownOption` are present, the `value` prop wins.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | true | `it("blur handler uses internal flag, not relatedTarget.closest()")` |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | true | `it("ref.checkValidity() returns false when invalid")` |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | true | `it("does not update displayed value unless the value prop changes")` |

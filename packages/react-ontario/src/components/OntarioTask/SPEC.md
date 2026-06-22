@@ -77,8 +77,67 @@ As a user working through an Ontario government task list, I want to see each ta
 | 5 | Link `href` attribute is absent or safe when `deactivateLink` is `true` | `it("link href is absent or safe when deactivateLink is true")` |
 | 6 | `taskId` is forwarded so that `aria-labelledby="task-label--{taskId}"` resolves correctly | `it("taskId produces correct aria-labelledby target")` |
 
+## LWS Contract
+
+### Effect Dependencies
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Re-rendering the component with a newly allocated function reference for any callback prop does not trigger a second render or an infinite render loop | `it("re-render with new callback function reference does not cause extra renders")` |
+| 2 | No callback or object prop appears in a `useEffect` dependency array (primitive and ref values only) | `it("useEffect deps contain no function or object references")` |
+
+## Accessibility Contract (AODA)
+
+### ID Uniqueness
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | Two instances of this component rendered on the same page produce distinct, non-colliding `id` attributes (using React `useId()` as the ID source) | `it("two instances generate unique IDs")` |
+
+### Axe Coverage
+
+| # | Variant | Test(s) |
+|---|---|---|
+| 1 | Default (no optional props set — taskStatus=notStarted, language=en, headingLevel=h3, no link) | `it("axe: no violations in default state")` |
+| 2 | taskStatus=inProgress | `it("axe: no violations with taskStatus inProgress")` |
+| 3 | taskStatus=completed | `it("axe: no violations with taskStatus completed")` |
+| 4 | taskStatus=cannotStartYet | `it("axe: no violations with taskStatus cannotStartYet")` |
+| 5 | taskStatus=error | `it("axe: no violations with taskStatus error")` |
+| 6 | taskStatus=optional | `it("axe: no violations with taskStatus optional")` |
+| 7 | language=fr | `it("axe: no violations with language fr")` |
+| 8 | link set and deactivateLink=false (active anchor present) | `it("axe: no violations with active link")` |
+| 9 | deactivateLink=true (link prop set but link disabled) | `it("axe: no violations with deactivateLink true")` |
+| 10 | headingLevel=h2 | `it("axe: no violations with headingLevel h2")` |
+| 11 | headingLevel=h4 | `it("axe: no violations with headingLevel h4")` |
+| 12 | hintText set (string value) | `it("axe: no violations with hintText set")` |
+| 13 | Invalid taskStatus value (silent reset to notStarted) | `it("axe: no violations when taskStatus is invalid (reset to notStarted)")` |
+| 14 | Invalid headingLevel value (silent reset to h3) | `it("axe: no violations when headingLevel is invalid (reset to h3)")` |
+
+## Platform Boundary Contract
+
+### Import Isolation
+
+| # | Constraint | Test(s) |
+|---|---|---|
+| 1 | The component source file contains zero `@salesforce/*` imports — the component is Salesforce-agnostic | `it("has no @salesforce/* imports (static analysis)")` |
+
 ## Spec Conformance
 
 - **SEC-2**: `link` is a navigation href that must be sanitized via `sanitizeHref()` before forwarding.
 - **WRAP-1**: All non-URL props forwarded unchanged.
 - **NOTE**: The upstream component uses `label` (not `taskTitle`) for the task display name, and `taskId` (not `id`) for the unique identifier. The `taskStatus` enum values are camelCase strings: `notStarted`, `inProgress`, `completed`, `cannotStartYet`, `error`, `optional`.
+
+## Testing Matrix
+
+| Constraint | Category | Applicable | Test Required |
+|---|---|---|---|
+| No function/object in `useEffect` deps | LWS | Yes | `it("re-render with new callback function reference does not cause extra renders")` |
+| Programmatic focus via `queueMicrotask` | LWS · Focus | false | N/A — not an overlay component |
+| Proxy `activeElement` safe | LWS · Focus | false | N/A |
+| Blur uses internal flag, not `relatedTarget` | LWS · Event Guard | false | N/A — no complex blur handling |
+| Unique IDs via `useId()` | AODA | Yes | `it("two instances generate unique IDs")` |
+| Axe sweep — all prop variants | AODA | Yes | Per-variant `it("axe: no violations in [variant]")` |
+| `forwardRef` validity handle | AODA · Form | false | N/A — not a form input |
+| Zero `@salesforce/*` imports | Platform | Yes | `it("has no @salesforce/* imports (static analysis)")` |
+| Lazy DOMPurify init | Platform · Security | false | N/A — no HTML content props |
+| Controlled state only | Platform · Form | false | N/A — not a form input |
