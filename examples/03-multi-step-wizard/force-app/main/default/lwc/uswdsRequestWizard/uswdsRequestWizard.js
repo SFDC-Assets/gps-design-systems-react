@@ -57,9 +57,10 @@ function makeFixture({ React, usGovReact, onSubmit }) {
     var modalOpen     = modalState[0];
     var setModalOpen  = modalState[1];
 
-    // submitting and submitted come from the LWC via props.
-    var submitting = props.submitting || false;
-    var submitted  = props.submitted  || false;
+    // submitting, submitted, and errorMessage come from the LWC via props.
+    var submitting    = props.submitting    || false;
+    var submitted     = props.submitted     || false;
+    var errorMessage  = props.errorMessage  || null;
 
     // Success screen — shown after the LWC sets submitted=true.
     if (submitted) {
@@ -221,6 +222,14 @@ function makeFixture({ React, usGovReact, onSubmit }) {
       'div',
       null,
 
+      // Submission error banner — shown when the LWC sets errorMessage.
+      // The wizard store retains all field values so the user can fix and retry.
+      errorMessage
+        ? React.createElement(Alert, { variant: 'error', heading: 'Submission failed' },
+            React.createElement('p', null, errorMessage)
+          )
+        : null,
+
       // StepIndicator shows progress at the top.
       // currentStep is 1-based to match the STEPS array index + 1.
       React.createElement(StepIndicator, {
@@ -254,12 +263,12 @@ export default class UswdsRequestWizard extends LightningElement {
     this._fixture = this._fixture || makeFixture({ React: React, usGovReact: usGovReact, onSubmit: onSubmit });
     this._mount   = this.template.querySelector('c-sf-gps-ds-react-mount');
     this._mount.reactComponent = this._fixture;
-    this._mount.reactProps     = { submitting: false, submitted: false };
+    this._mount.reactProps     = { submitting: false, submitted: false, errorMessage: null };
     this._mount.reactRuntime   = { React: React, ReactDOM: ReactDOM, usGovReact: usGovReact };
   }
 
   async _handleSubmit(data) {
-    this._mount.reactProps = { submitting: true, submitted: false };
+    this._mount.reactProps = { submitting: true, submitted: false, errorMessage: null };
 
     try {
       await createRecord({
@@ -270,13 +279,12 @@ export default class UswdsRequestWizard extends LightningElement {
           Origin:      'Web'
         }
       });
-      this._mount.reactProps = { submitting: false, submitted: true };
+      this._mount.reactProps = { submitting: false, submitted: true, errorMessage: null };
     } catch (err) {
       var msg = (err.body && err.body.message) ? err.body.message : 'Submission failed. Please try again.';
-      // For this example, surface the error as a simple alert.
-      // A production implementation would pass errors back as props and show ErrorSummary.
-      alert(msg);
-      this._mount.reactProps = { submitting: false, submitted: false };
+      // Pass the error back as a prop — the React component renders it as an Alert.
+      // All form data is preserved so the user can fix and resubmit without re-entering.
+      this._mount.reactProps = { submitting: false, submitted: false, errorMessage: msg };
     }
   }
 }

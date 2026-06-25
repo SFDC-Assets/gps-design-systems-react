@@ -846,26 +846,40 @@ The orchestrator tracks the current step and makes the single gateway call on fi
 ```tsx
 function CaseWizard() {
   const [step, setStep] = useState(1);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const { payload, reset } = useCaseWizard();
   const { mutate: submit, isPending } = useGatewayMutation<CasePayload, { caseNumber: string }>('cases');
 
   function handleFinalSubmit() {
+    // Clear any prior submission error before retrying.
+    setSubmitError(null);
     // One call. Apex receives the complete typed payload.
     // Validation Rules, Flows, and Triggers handle everything else.
     submit(payload, {
-      onSuccess: (result) => { reset(); setStep(1); },
+      onSuccess: () => { reset(); setStep(1); },
+      onError: (err) => {
+        // The wizard store is still populated — the user can fix and resubmit
+        // without re-entering data. Always handle onError: government forms will
+        // fail in production and the user needs a recovery path.
+        setSubmitError((err as Error)?.message ?? 'Submission failed. Please try again.');
+      },
     });
   }
 
   return (
     <>
+      {submitError && (
+        <Alert heading="Submission error" type="error">{submitError}</Alert>
+      )}
       {step === 1 && <StepAgency onNext={() => setStep(2)} />}
       {step === 2 && <StepDraft onNext={() => setStep(3)} onBack={() => setStep(1)} />}
-      {step === 3 && <StepReview onBack={() => setStep(2)} onSubmit={handleFinalSubmit} />}
+      {step === 3 && <StepReview onBack={() => setStep(2)} onSubmit={handleFinalSubmit} isPending={isPending} />}
     </>
   );
 }
 ```
+
+> **Always handle `onError` on the final submit.** The wizard store is still populated when a gateway call fails — the user stays on the review step and can resubmit without re-entering data. Displaying an `<Alert type="error">` above the step gives the user a clear recovery path. Never leave `onError` undefined in a production wizard.
 
 ### Testing a wizard step
 

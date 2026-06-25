@@ -53,3 +53,5 @@ export type { EmpEnvelope, UsePlatformEventOptions, UsePlatformEventResult } fro
 
 // ─── Utils ────────────────────────────────────────────────────────────────────
 export { stripProxy } from './utils/stripProxy';
+export { safeHtml, resetPurifier } from './utils/safeHtml';
+export { sanitizeHref } from './utils/sanitizeHref';

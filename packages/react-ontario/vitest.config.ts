@@ -1,7 +1,14 @@
 /// <reference types="vitest" />
 import { defineConfig } from 'vitest/config';
+import { resolve } from 'path';
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      // Resolve react-bridge from local source so tests don't require a built dist.
+      '@sfgps-ds/react-bridge': resolve(__dirname, '../react-bridge/src/index.ts'),
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

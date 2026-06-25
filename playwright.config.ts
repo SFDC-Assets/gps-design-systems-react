@@ -16,12 +16,24 @@ export default defineConfig({
     {
       name: 'mobile-chrome',
       use: { ...devices['Pixel 5'] },
-      testMatch: ['**/a11y.spec.ts', '**/banner.spec.ts'],
+      testMatch: [
+        '**/banner.spec.ts',
+        '**/nav.spec.ts',
+        '**/modal.spec.ts',
+        '**/side-panel.spec.ts',
+        '**/language-selector.spec.ts',
+      ],
     },
     {
       name: 'mobile-safari',
       use: { ...devices['iPhone 12'] },
-      testMatch: ['**/a11y.spec.ts', '**/banner.spec.ts'],
+      testMatch: [
+        '**/banner.spec.ts',
+        '**/nav.spec.ts',
+        '**/modal.spec.ts',
+        '**/side-panel.spec.ts',
+        '**/language-selector.spec.ts',
+      ],
     },
     // Ontario lab — runs on port 4174, Ontario specs only
     {
