@@ -1,4 +1,4 @@
-/* Copyright (c) 2026, Salesforce GPS Accelerators. All rights reserved. Licensed under the Apache License, Version 2.0. */
+/* Copyright (c) 2026, Salesforce Shannon Schupbach. All rights reserved. Licensed under the Apache License, Version 2.0. */
 import type { HeadingLevel } from '../Alert/Alert';
 import { sanitizeHref } from '../../utils/sanitizeHref';
 import { useI18n } from '../../hooks/useI18n';

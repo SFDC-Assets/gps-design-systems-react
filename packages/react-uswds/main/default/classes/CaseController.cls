@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, Salesforce GPS Accelerators. All rights reserved.
+ * Copyright (c) 2026, Salesforce Shannon Schupbach. All rights reserved.
  * Licensed under the Apache License, Version 2.0.
  */
 /**

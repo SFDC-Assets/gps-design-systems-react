@@ -1,8 +1,8 @@
-# Salesforce GPS Accelerators — React Design System Libraries
+# Salesforce Shannon Schupbach — React Design System Libraries
 
 **USWDS 3.13 and Ontario Government Design System React component libraries for Salesforce Experience Cloud.**
 
-Built by Salesforce GPS Accelerators, these libraries bring U.S. and Canadian government design systems to Salesforce Experience Cloud's native React developer experience. Components deploy directly on Salesforce React Experience Cloud — no LWC bridge required.
+Built by Salesforce Shannon Schupbach, these libraries bring U.S. and Canadian government design systems to Salesforce Experience Cloud's native React developer experience. Components deploy directly on Salesforce React Experience Cloud — no LWC bridge required.
 
 **4,700+ tests** — unit tests and Playwright e2e tests across all packages
 

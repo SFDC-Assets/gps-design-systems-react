@@ -1,4 +1,4 @@
-/* Copyright (c) 2026, Salesforce GPS Accelerators. All rights reserved. Licensed under the Apache License, Version 2.0. */
+/* Copyright (c) 2026, Salesforce Shannon Schupbach. All rights reserved. Licensed under the Apache License, Version 2.0. */
 import { type ReactNode } from 'react';
 
 export type ColValue = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 'fill' | 'auto';

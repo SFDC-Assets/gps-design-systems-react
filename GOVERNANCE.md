@@ -4,7 +4,7 @@
 
 | Name | GitHub | Role |
 |------|--------|------|
-| Salesforce GPS Accelerators | @SFDC-Assets | Core maintainer |
+| Salesforce Shannon Schupbach | @SFDC-Assets | Core maintainer |
 
 To become a maintainer, contribute consistently over at least two releases and be nominated by an existing maintainer via a PR to this file.
 

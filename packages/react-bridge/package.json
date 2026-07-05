@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Generic LWC-to-React bridge infrastructure — design-system-agnostic. Contains sfGpsDsReactMount, lwcReactConfigLoader, GatewayProvider, AppConfigProvider, MockGateway, and LwcCallbackGateway.",
   "license": "Apache-2.0",
-  "author": "Salesforce GPS Accelerators",
+  "author": "Salesforce Shannon Schupbach",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",

@@ -529,5 +529,5 @@ Before going live:
 
 ---
 
-*Provided by Salesforce GPS Accelerators. Not supported by Salesforce; supplied as-is as a starting point.*
+*Provided by Salesforce Shannon Schupbach. Not supported by Salesforce; supplied as-is as a starting point.*
 *Licensed under Apache 2.0 — see [LICENSE](./LICENSE).*

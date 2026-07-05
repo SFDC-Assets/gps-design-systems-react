@@ -44,7 +44,7 @@
     "react": ">=18",
     "react-dom": ">=18"
   },
-  "author": "Salesforce GPS Accelerators",
+  "author": "Salesforce Shannon Schupbach",
   "repository": {
     "type": "git",
     "url": "https://github.com/SFDC-Assets/gps-design-systems-react"

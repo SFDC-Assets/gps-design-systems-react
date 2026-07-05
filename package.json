@@ -4,7 +4,7 @@
   "private": true,
   "description": "GPS Design Systems — USWDS React component library for Salesforce React Experience Cloud",
   "license": "Apache-2.0",
-  "author": "Salesforce GPS Accelerators",
+  "author": "Salesforce Shannon Schupbach",
   "workspaces": [
     "packages/*",
     "apps/*",

@@ -1,5 +1,5 @@
 /// <reference types="@testing-library/jest-dom" />
-/* Copyright (c) 2026, Salesforce GPS Accelerators. All rights reserved. Licensed under the Apache License, Version 2.0. */
+/* Copyright (c) 2026, Salesforce Shannon Schupbach. All rights reserved. Licensed under the Apache License, Version 2.0. */
 import React, { createRef } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { axe } from 'vitest-axe';
